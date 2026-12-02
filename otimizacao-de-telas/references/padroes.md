@@ -15,6 +15,8 @@ A consulta de lista aplica permissões e filtros, ordena por data e ID e limita 
 
 O resumo devolve apenas os agregados, calculados sobre todos os registros filtrados. Se levar oito segundos ou falhar, o grid já pode ser usado. Ao paginar a lista, reaproveite o resumo para o mesmo escopo e filtros.
 
+Para decidir se exibe a ação Criar na abertura, reaproveite a indicação da sessão quando disponível. A autorização da gravação continua no servidor. Busque as opções de quadros e responsáveis quando o respectivo controle for usado, com apenas os dados necessários para cada opção. Se a tela só atualiza ID e situação após salvar, limite a resposta da gravação a esses campos, preservando os contratos compartilhados.
+
 ## Seletor e detalhe
 
 ```http

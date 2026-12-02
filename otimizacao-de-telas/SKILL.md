@@ -7,6 +7,8 @@ description: Use ao planejar, implementar ou revisar telas web que consultam dad
 
 Antes de propor a implementação, identifique para cada bloco os campos necessários, o evento que dispara a consulta e o que pode ser exibido enquanto ela está pendente. Preserve os contratos de outros consumidores e reutilize os mecanismos de consulta do projeto quando respeitarem estas regras.
 
+**Em toda requisição de dados**, inclusive nas leituras auxiliares da abertura e nas respostas de gravação, limite no servidor os registros, campos e relações ao que a interface exibe ou a ação usa naquele momento. Inclua somente os identificadores e metadados necessários ao fluxo.
+
 ## Contrato de dados
 
 - **Listas remotas.** Aplique permissões, filtros, busca e ordenação no servidor antes de paginar. Projete explicitamente os campos usados para renderizar ou operar a página, incluindo identificadores necessários. O servidor valida e limita o tamanho da página. Use 20 como padrão quando o projeto não definir outro. Use desempate por ID, reinicie página ou cursor ao mudar filtros, termo ou ordenação e retorne somente os metadados que a navegação usa. Use offset para navegação numerada e considere cursor em listas extensas ou com rolagem infinita. Opções pequenas e fixas do código podem ficar locais.
