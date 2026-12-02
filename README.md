@@ -1,70 +1,86 @@
 ![Tabela com campos destacados e painel de detalhes, em azul-marinho e verde-lima](docs/assets/capa-otimizacao-de-telas.jpg)
 
-# Otimização de telas
+# Otimização de telas e APIs
 
-**Uma skill para orientar o Codex a buscar só os dados que cada parte da tela precisa, no momento em que ela precisa.**
+**Use esta skill ao desenvolver qualquer plataforma web com auxílio de IA, sempre que houver telas que consultam dados.** Ela orienta o Codex a definir os contratos entre frontend e backend, controlar a carga das consultas e verificar o desempenho antes da entrega.
 
-[Instalar no Codex](#instalar-no-codex) · [Ver um exemplo](#exemplo-de-painel-de-tarefas) · [Verificar na aba Rede](#como-verificar-o-resultado) · [Ler as instruções da skill](otimizacao-de-telas/SKILL.md)
+[Quando usar](#quando-usar) · [Padrões técnicos](#padrões-técnicos) · [Exemplo](#exemplo-de-painel-de-tarefas) · [Validação na aba Rede](#como-verificar-o-resultado) · [Instalação](#instalar-no-codex)
 
-## O que a skill faz
+## Quando usar
 
-Ao planejar, implementar ou revisar telas com dados, a skill orienta o agente a definir os campos de cada consulta, o momento em que ela é disparada e o que a pessoa vê enquanto aguarda. As mesmas regras orientam as APIs que atendem essas telas e ajudam a investigar carregamentos lentos. O agente trabalha com o framework e os contratos do projeto.
+Aplique a skill em SaaS, CRMs, ERPs, e-commerce, portais e sistemas internos, do planejamento à revisão das telas e de suas APIs. Use também para diagnosticar telas lentas, como tabelas que baixam o cadastro inteiro, buscas que disparam a cada tecla ou painéis que aguardam um resumo para aparecer.
 
-| Onde usar | O que a skill orienta |
+Os princípios se aplicam ao framework e à infraestrutura que o projeto já usa. O Codex trabalha com os contratos existentes e verifica quais consumidores precisam ser preservados.
+
+### Otimize as telas do seu projeto
+
+Com a skill instalada, comece por um fluxo real. Este pedido pode ser adaptado à tela que você quer criar ou melhorar.
+
+```text
+$otimizacao-de-telas Revise a tabela de pedidos e a API que a atende.
+Mapeie cada ação da tela, a consulta disparada e os campos utilizados.
+Implemente as melhorias necessárias, preservando permissões e contratos.
+Valide a abertura, os filtros e a edição na aba Rede.
+Registre chamadas, bytes transferidos e tempo até a tela ficar utilizável.
+```
+
+## Padrões técnicos
+
+| Aspecto | O que a skill orienta |
 | --- | --- |
-| **Listas e tabelas** | Aplicar permissões, filtros e ordenação no servidor antes de paginar. Retornar a página solicitada, os campos usados na tela e os metadados de navegação necessários. |
-| **Buscas, selects e comboboxes** | Buscar sugestões por autocomplete no servidor a partir de dois caracteres úteis, ou três quando termos curtos forem amplos demais. Limitar as sugestões, preservar a seleção e descartar respostas de buscas antigas. |
-| **Detalhes, edição e abas** | Buscar o registro por ID ao abrir e carregar abas adicionais sob demanda. Mostrar um skeleton no trecho pendente para indicar onde o conteúdo vai aparecer. |
-| **Dashboards e totais** | Calcular totais no servidor sobre todo o conjunto filtrado. Exibir cada bloco assim que seus dados chegarem e manter o restante da tela disponível se um bloco atrasar ou falhar. |
-| **Exportações** | Gerar o arquivo por uma operação dedicada no servidor, com os filtros, permissões e colunas selecionados. Processar volumes grandes em lotes quando necessário. |
+| **Contratos de API** | Em cada leitura, inclusive nas consultas auxiliares, limite os registros no servidor e projete apenas os campos e relações que a ação utiliza. Aplique o mesmo recorte às respostas de gravação, respeitando os contratos compartilhados. |
+| **Tabelas e paginação** | Aplique permissões, filtros e ordenação estável no backend. Retorne apenas a página solicitada e os metadados de navegação usados pela interface. |
+| **Busca e autocomplete** | Consulte a partir de dois caracteres úteis por padrão, ou três quando termos curtos forem amplos demais. Por padrão, aguarde uma pausa de 250 ms e retorne até 20 sugestões. Descarte respostas obsoletas. |
+| **Carregamento progressivo** | Separe lista, totais e detalhes. Abra o modal com skeleton, consulte o registro por ID e carregue as abas sob demanda. Mostre cada bloco assim que seus dados estiverem prontos. |
+| **Carga do servidor** | Compartilhe chamadas idênticas em andamento no mesmo escopo de acesso. Evite consultas por linha, suspenda atualizações periódicas fora de uso e limite retentativas e concorrência conforme a capacidade do serviço. |
+| **Exportações** | Use uma operação dedicada no servidor, com filtros, permissões e colunas autorizadas. Para volumes grandes, processe em lotes e use execução assíncrona quando necessário. |
 
 ## Exemplo de painel de tarefas
 
 ![Tabela paginada, busca com sugestões e modal de edição com skeleton](docs/assets/fluxo-lista-busca-edicao.jpg)
 
-Imagine um painel com **1.200 tarefas**. A tabela mostra título, situação e responsável. O resumo por situação e a edição pedem outros dados.
+Uma equipe tem **1.200 tarefas**. A tabela mostra título, situação e responsável. Cada ação carrega um conjunto diferente de dados.
 
-1. **Ao abrir o painel**, a API pode retornar apenas as primeiras 20 tarefas com os campos da tabela. O resumo tem sua própria consulta, assim a pessoa pode usar a lista assim que ela chega.
-2. **Ao buscar um responsável**, digitar `a` mantém a instrução de busca. A partir de `an`, a skill propõe aguardar 250 ms de pausa e consultar até 20 sugestões por padrão. Se a pessoa continuar digitando, só a busca mais recente pode atualizar as sugestões.
-3. **Ao clicar em Editar**, o modal abre com skeleton e consulta somente os campos da tarefa selecionada. O histórico é solicitado quando sua aba é aberta.
-4. **Ao exportar**, o servidor gera um CSV com todos os resultados que correspondem aos filtros e às permissões, com as colunas escolhidas. A pessoa continua usando o painel enquanto o arquivo é preparado.
+| Ação na tela | Requisição ilustrativa | Resposta esperada |
+| --- | --- | --- |
+| Abrir a lista de tarefas abertas | `GET /tarefas?situacao=aberta&pagina=1&limite=20` | Até 20 tarefas com os campos da tabela e a indicação da próxima página. |
+| Exibir o resumo por situação | `GET /tarefas/resumo?situacao=aberta` | Contagens sobre todo o conjunto autorizado que corresponde aos filtros. A lista pode aparecer enquanto o resumo carrega. |
+| Buscar um responsável | `GET /pessoas/opcoes?q=ana&limite=20` | Até 20 opções com ID, rótulo e apenas o contexto exibido. |
+| Abrir a edição | `GET /tarefas/59/edicao` | Campos do formulário da tarefa 59. O histórico é consultado ao abrir sua aba. |
+| Exportar o resultado filtrado | `POST /tarefas/exportacoes` | Arquivo ou identificador do processamento. A exportação cobre todo o conjunto filtrado e autorizado. |
 
-### Experimente este pedido
+Uma linha da primeira página pode ter esta projeção.
 
-```text
-$otimizacao-de-telas Planeje um painel com 1.200 tarefas fictícias.
-Inclua tabela paginada, busca de responsável, resumo por situação,
-modal de edição com histórico e exportação CSV filtrada.
-Mostre os campos de cada consulta, quando ela acontece e como
-verificar o fluxo na aba Rede do navegador.
+```json
+{
+  "id": 59,
+  "titulo": "Revisar orçamento",
+  "situacao": "aberta",
+  "responsavelId": 42,
+  "responsavelNome": "Ana Ribeiro"
+}
 ```
 
-[Ver os contratos de exemplo](otimizacao-de-telas/references/padroes.md)
+[Ver os contratos completos de exemplo](otimizacao-de-telas/references/padroes.md)
 
 ## Como verificar o resultado
 
-**Antes de considerar a tela pronta, o Codex executa o fluxo alterado e registra o que observou na aba Rede ou em uma captura equivalente.** Se o ambiente impedir o teste, a verificação fica pendente.
+**A verificação faz parte da entrega.** Execute a abertura da tela e as ações alteradas com volume representativo. Use a aba **Rede** (Network) ou uma captura equivalente. Se o ambiente impedir o teste, registre a verificação como pendente.
 
-### Passo a passo na aba Rede
+1. **Capture o fluxo.** Limpe o registro da aba Rede, recarregue a tela e reproduza uma ação por vez, como paginar, digitar uma busca ou abrir um item.
+2. **Inspecione as respostas.** Abra **Resposta** (Response) no GET ou leitura equivalente. Confira quais campos e quantos registros vieram. Verifique o status, a ordem de disparo e a duração das chamadas.
+3. **Meça o custo do fluxo.** Registre o número de chamadas, os bytes transferidos e o tempo até o conteúdo utilizável. Compare antes e depois com volume, rede e cache equivalentes quando estiver otimizando uma tela existente. [Guia da aba Rede do Chrome](https://developer.chrome.com/docs/devtools/network/)
 
-1. **Capture a abertura.** Abra as ferramentas de desenvolvedor, selecione **Rede** (Network), limpe o registro e recarregue a página. Depois, teste uma ação por vez, como buscar ou abrir um item.
-2. **Confira o que cada GET ou consulta equivalente devolveu.** Clique na chamada da lista e abra **Resposta** (Response). No painel fictício, a primeira página traz até 20 tarefas. Confira também se os campos retornados são usados pela tabela ou por suas ações.
-3. **Anote volume e tempo.** Registre quantas chamadas o fluxo disparou, quantos bytes foram transferidos e quanto demoraram as consultas. Confira também quando elas começaram e o status de cada resposta. Meça também quando o conteúdo ficou utilizável na tela. [Guia da aba Rede do Chrome](https://developer.chrome.com/docs/devtools/network/)
-
-### O que observar no teste
-
-| Situação de teste | O que deve acontecer |
+| Cenário de teste | Critério de aceite |
 | --- | --- |
-| A tabela e outro bloco pedem os mesmos dados ao mesmo tempo | Os blocos compartilham a chamada quando a consulta tem a mesma chave e o mesmo escopo de acesso. |
-| O resumo demora a responder | A tabela fica utilizável assim que sua página chega. |
-| A pessoa troca de aba ou sai da tela | A atualização periódica daquele fluxo é suspensa enquanto ele estiver fora de uso. |
-| A API fica temporariamente indisponível, com resposta `503` | As novas tentativas são limitadas e espaçadas. A pessoa vê o estado de erro se o problema continuar. |
+| A base tem mais de uma página | Cada resposta respeita o limite e a navegação preserva filtros e ordem. |
+| Um resumo atrasa ou falha | A tabela segue utilizável e a falha fica restrita ao bloco do resumo. |
+| Dois blocos pedem a mesma consulta | Uma chamada em andamento é compartilhada quando a chave e o escopo de acesso coincidem. |
+| A aba fica inativa ou a API devolve `503` | As atualizações periódicas são suspensas fora de uso. Falhas transitórias recebem tentativas limitadas e espaçadas. |
 
-Em ambiente de teste, simule falhas e, quando fizer sentido, várias pessoas usando a tela ao mesmo tempo. Corrija chamadas repetidas ou pesadas e meça novamente com volume representativo, usando as mesmas condições de rede e cache para comparar.
+Respeite a meta de desempenho do projeto. Na ausência dela, use **p95 de até 1 segundo** por tipo de consulta interativa (lista, busca e detalhe), do início da chamada ao recebimento completo da resposta. Registre ambiente, volume, rede, cache e tamanho da amostra. Com poucas medições, informe os tempos observados e deixe o p95 pendente. Teste uso simultâneo e falhas em ambiente controlado quando forem relevantes.
 
-Quando o projeto não tiver meta própria, a referência é **p95 de até 1 segundo** para lista, busca e detalhe. Com amostra suficiente, isso indica que pelo menos 95% das respostas de cada tipo chegaram completas em até 1 segundo. Com poucas medições, registre os tempos que observou e deixe o p95 pendente.
-
-[Ver os exemplos de evidência](otimizacao-de-telas/references/padroes.md#evidências-no-navegador) · [Repetir os cenários de validação](validacao.md)
+[Ver o roteiro de coleta de evidências](otimizacao-de-telas/references/padroes.md#evidências-no-navegador) · [Consultar os cenários de validação](validacao.md)
 
 ## Instalar no Codex
 
