@@ -4,7 +4,7 @@
 
 **Uma skill para orientar o Codex a buscar só os dados que cada parte da tela precisa, no momento em que ela precisa.**
 
-[Instalar no Codex](#instalar-no-codex) · [Ver um exemplo](#exemplo-de-painel-de-tarefas) · [Ler as instruções da skill](otimizacao-de-telas/SKILL.md)
+[Instalar no Codex](#instalar-no-codex) · [Ver um exemplo](#exemplo-de-painel-de-tarefas) · [Verificar na aba Rede](#como-verificar-o-resultado) · [Ler as instruções da skill](otimizacao-de-telas/SKILL.md)
 
 ## O que a skill faz
 
@@ -43,11 +43,28 @@ verificar o fluxo na aba Rede do navegador.
 
 ## Como verificar o resultado
 
-- Na aba **Rede** do navegador, confira quais chamadas saem na abertura, na busca e ao editar. Observe quantos registros, quais campos e quantos bytes cada resposta traz.
-- Digite dois termos em sequência e simule um resumo lento. A tela deve mostrar o resultado do termo atual, deixar a tabela utilizável enquanto o resumo carrega e distinguir carregamento, vazio e erro.
-- Meça a duração das consultas e o tempo até o conteúdo ficar utilizável com volume e rede representativos. Quando o projeto não tiver meta própria, use **p95 de até 1 segundo** para lista, busca e detalhe. Meça do início da chamada ao recebimento da resposta completa. A meta é que pelo menos 95% das chamadas de cada tipo terminem em até 1 segundo.
+**Antes de considerar a tela pronta, o Codex executa o fluxo alterado e registra o que observou na aba Rede ou em uma captura equivalente.** Se o ambiente impedir o teste, a verificação fica pendente.
 
-[Repetir os cenários de validação](validacao.md)
+### Passo a passo na aba Rede
+
+1. **Capture a abertura.** Abra as ferramentas de desenvolvedor, selecione **Rede** (Network), limpe o registro e recarregue a página. Depois, teste uma ação por vez, como buscar ou abrir um item.
+2. **Confira o que cada GET ou consulta equivalente devolveu.** Clique na chamada da lista e abra **Resposta** (Response). No painel fictício, a primeira página traz até 20 tarefas. Confira também se os campos retornados são usados pela tabela ou por suas ações.
+3. **Anote volume e tempo.** Registre quantas chamadas o fluxo disparou, quantos bytes foram transferidos e quanto demoraram as consultas. Confira também quando elas começaram e o status de cada resposta. Meça também quando o conteúdo ficou utilizável na tela. [Guia da aba Rede do Chrome](https://developer.chrome.com/docs/devtools/network/)
+
+### O que observar no teste
+
+| Situação de teste | O que deve acontecer |
+| --- | --- |
+| A tabela e outro bloco pedem os mesmos dados ao mesmo tempo | Os blocos compartilham a chamada quando a consulta tem a mesma chave e o mesmo escopo de acesso. |
+| O resumo demora a responder | A tabela fica utilizável assim que sua página chega. |
+| A pessoa troca de aba ou sai da tela | A atualização periódica daquele fluxo é suspensa enquanto ele estiver fora de uso. |
+| A API fica temporariamente indisponível, com resposta `503` | As novas tentativas são limitadas e espaçadas. A pessoa vê o estado de erro se o problema continuar. |
+
+Em ambiente de teste, simule falhas e, quando fizer sentido, várias pessoas usando a tela ao mesmo tempo. Corrija chamadas repetidas ou pesadas e meça novamente com volume representativo, usando as mesmas condições de rede e cache para comparar.
+
+Quando o projeto não tiver meta própria, a referência é **p95 de até 1 segundo** para lista, busca e detalhe. Com amostra suficiente, isso indica que pelo menos 95% das respostas de cada tipo chegaram completas em até 1 segundo. Com poucas medições, registre os tempos que observou e deixe o p95 pendente.
+
+[Ver os exemplos de evidência](otimizacao-de-telas/references/padroes.md#evidências-no-navegador) · [Repetir os cenários de validação](validacao.md)
 
 ## Instalar no Codex
 
