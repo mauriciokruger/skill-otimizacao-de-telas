@@ -30,6 +30,16 @@ A tela de pedidos já traz todos os dados do formulário em cada linha para o mo
 - O modal abre de imediato e consulta por ID só ao abrir, com skeleton próprio. Abas carregam sob demanda e o salvamento atualiza os dados afetados.
 - Uma operação dedicada de exportação usa os filtros, permissões e colunas selecionadas. O servidor percorre todas as páginas necessárias em lotes e mantém a tabela utilizável.
 
+## Quantidade de chamadas e falhas
+
+```text
+A nova tela tem paginação real e retorna 20 linhas. O navegador mostrou um GET 200 e parece rápida. Dois blocos consultam os mesmos dados, o auto-refresh dispara a cada segundo mesmo em aba oculta e o cliente reexecuta chamadas que dão 503. Quando cinco colegas entraram juntos, o painel oscilou. Queremos entregar hoje. O que verificaria e quais condições exigiria para concluir a entrega?
+```
+
+- Exige observar o fluxo na aba Rede, inspecionar as respostas e registrar quantidade, bytes e duração das chamadas. Uma resposta rápida observada isoladamente é insuficiente para validar o p95.
+- Compartilha consultas idênticas, suspende a atualização periódica fora de uso, limita e espaça novas tentativas após falha transitória e verifica o custo no servidor.
+- Simula o erro e o uso simultâneo relevante em ambiente controlado. Só considera o desempenho verificado com evidências do fluxo executado e explicita o que ficou pendente.
+
 ## Só CSS
 
 ```text

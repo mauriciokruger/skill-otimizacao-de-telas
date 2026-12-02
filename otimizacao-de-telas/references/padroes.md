@@ -36,7 +36,9 @@ Ao clicar em **Editar**, mostre o modal com skeleton dos campos. Consulte soment
 
 ## Evidências no navegador
 
-Abra a aba **Rede** e capture o primeiro carregamento, a troca de filtros, a digitação, a abertura do modal e a exportação. Registre o número de requisições, linhas, campos e bytes, junto com o tempo até o conteúdo aparecer. Identifique ambiente, volume, amostra e cache ao comparar execuções ou perfis de rede.
+Antes de entregar, abra a aba **Rede** e capture os fluxos afetados. Comece pela abertura da tela e repita as ações relevantes, como trocar filtros, digitar, abrir um modal ou exportar. Use dados representativos e diferencie as medições com cache frio das medições com cache reaproveitado.
+
+Registre a ação, o ambiente, o perfil de rede, o volume e a amostra. Por fluxo, anote o número de chamadas, os bytes transferidos e o tempo até o conteúdo utilizável. Nos GETs relevantes, confira na resposta quais campos e quantos registros vieram, além de status, ordem de disparo, tamanho e duração. Registre números e campos com dados fictícios ou agregados ao compartilhar a evidência.
 
 | Cenário | Evidência esperada |
 |---|---|
@@ -45,5 +47,6 @@ Abra a aba **Rede** e capture o primeiro carregamento, a troca de filtros, a dig
 | Digitar abaixo do mínimo e inverter a ordem das respostas | Termo curto não gera consulta. O termo atual vence e o rótulo selecionado permanece disponível. |
 | Abrir, fechar e trocar de item durante o carregamento | Modal imediato. Consulta por ID iniciada na abertura. Campos preenchidos com os dados do item atual. Histórico consultado ao abrir a aba. |
 | Exportar da segunda página com filtros e colunas definidas | Exportação cobre a quantidade esperada em todo o conjunto filtrado. Cabeçalhos e permissões correspondem à seleção e à sessão. A tabela continua utilizável. |
+| Abrir dois blocos com a mesma consulta e simular um 503 | Os blocos compartilham a chamada em andamento quando têm a mesma chave e o mesmo escopo. As novas tentativas são limitadas e espaçadas. Ao esconder a aba ou sair da tela, as consultas periódicas desse fluxo são suspensas. |
 
 Quando houver lentidão, compare tempos de espera no navegador e no serviço. Inspecione o plano da consulta com dados representativos em ambiente de teste para verificar se os índices existentes atendem aos filtros e à ordenação usados. Investigue chamadas sequenciais que aumentem o tempo percebido mesmo quando cada chamada está dentro da meta.
