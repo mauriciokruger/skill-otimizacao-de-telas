@@ -44,6 +44,12 @@ O resumo devolve apenas os agregados, calculados sobre todos os registros filtra
 
 Para decidir se exibe a ação Criar na abertura, reaproveite a indicação da sessão quando disponível. A autorização da gravação continua no servidor. Busque as opções de quadros e responsáveis quando o respectivo controle for usado, com apenas os dados necessários para cada opção. Se a tela só atualiza ID e situação após salvar, limite a resposta da gravação a esses campos, preservando os contratos compartilhados.
 
+## Relações da página
+
+Em um quadro paginado, selecione os IDs da página depois de aplicar permissões, filtros e ordenação. Use esses IDs para buscar em lote os responsáveis e valores exibidos. Conte comentários, anexos e subtarefas no banco quando o cartão só exibir contadores. Consulte os registros dessas coleções ao expandir o item ou abrir a aba correspondente.
+
+Se a autorização de leitura for definida por quadro, reaproveite a decisão entre itens daquele quadro. Vínculos para outros quadros e operações com regra por item continuam sujeitos às respectivas permissões. Separe os contadores por cartão dos totais do painel, que abrangem o conjunto filtrado. Compare uma consulta agregada com leituras em lote usando páginas representativas e confira contagens, payload, plano SQL e tempo HTTP.
+
 ## Seletor e detalhe
 
 ```http
@@ -75,6 +81,7 @@ Registre a ação, o ambiente, o perfil de rede, o volume e a amostra. Por fluxo
 |---|---|
 | Abrir e navegar na tabela com 1.200 tarefas | Até 20 linhas por resposta no exemplo. Registros sem lacunas ou duplicatas em páginas consecutivas de uma base estável. Nenhum detalhe ou aba secundária na carga inicial. |
 | Buscar `ABC` entre 50 mil resultados e pedir um limite excessivo | A fonte aplica o recorte e a API respeita o máximo. Os resultados seguem uma ordem estável e cada linha contém apenas ID, nome, e-mail e telefone. O detalhe só aparece na Rede depois de clicar em Editar. |
+| Navegar por duas páginas com itens relacionados | Cada lote de relações usa só os IDs da página autorizada. As contagens coincidem com a fonte, inclusive quando há mais registros do que o limite de uma resposta de detalhe. Vínculos sem acesso ficam fora. |
 | Atrasar ou provocar falha no resumo | Lista utilizável antes do resumo. Skeleton, erro com nova tentativa e zero verdadeiro aparecem em seus estados correspondentes. |
 | Digitar abaixo do mínimo e inverter a ordem das respostas | Termo curto não gera consulta. O termo atual vence e o rótulo selecionado permanece disponível. |
 | Limpar a busca e pressionar Enter | Zero chamadas de busca e nenhuma sugestão reaparece por resposta atrasada. A API rejeita ou responde vazio a uma chamada direta sem critério e sem consultar a tabela. |
