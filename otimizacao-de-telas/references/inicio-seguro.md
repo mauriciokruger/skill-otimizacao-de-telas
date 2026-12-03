@@ -1,0 +1,28 @@
+# Primeiro fluxo seguro de uma tela com dados
+
+Escolha um fluxo de ponta a ponta, como listar pedidos, abrir um deles e editar um campo. Defina a matriz de acesso por recurso e operação, os campos lidos e gravados, o volume esperado, o número de pessoas usando ao mesmo tempo e os limites de página e tempo. Defina também como a tela reage a erro e resultado vazio. Use dados fictícios representativos. Depois de validar o primeiro fluxo, reaproveite seus contratos e testes nas telas seguintes.
+
+## Permissões e contratos no servidor
+
+- **Comece com acesso negado.** Obtenha a identidade de uma sessão ou credencial verificada e consulte o vínculo ou a política aplicável ao recurso. Use IDs de empresa, usuário e registro da requisição como seletores e confirme a permissão atual para a operação. Aplique a regra a listas, detalhes, contagens, gravações e, quando existirem, exportações, downloads e assinaturas. Um botão oculto só afeta a interface. [Guia de autorização da OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html)
+- **Use o privilégio mínimo.** Quando o navegador acessa o banco por uma API de dados, aplique políticas na fonte com o escopo de cada papel, como RLS quando disponível. Se um serviço usa credencial que contorna essas políticas, valide o acesso ao recurso e aos campos antes de realizar a operação privilegiada. Mantenha segredos no ambiente do servidor, fora do código entregue ao navegador, das URLs, dos logs e dos dados de teste.
+- **Limite entradas e saídas.** Permita explicitamente campos editáveis, filtros e critérios de ordenação. Valide tipos e tamanhos no servidor, use parâmetros para valores em consultas e selecione só os campos autorizados e necessários à ação. Quando um campo identifica outro registro, como um responsável, valide também o vínculo desse registro. Em operações expostas a rajadas ou abuso, defina limites de frequência e concorrência proporcionais ao custo. [OWASP API Security Top 10](https://api-security.owasp.org/editions/2023/en/0x11-t10/)
+
+## Cache, sessão e eventos
+
+- **Autorize antes de entregar.** No servidor, valide o escopo vigente antes de reutilizar uma resposta privada. Inclua na chave os parâmetros e o escopo que altera a resposta, como empresa, usuário e permissões. Em HTTP, reserve cache compartilhado a respostas públicas. Para respostas privadas, ajuste a política de cache à sensibilidade, inclusive `no-store` quando a resposta não puder ser armazenada. [Diretivas HTTP de controle de cache](https://www.rfc-editor.org/rfc/rfc9111.html#name-response-directives)
+- **Troque o escopo de ponta a ponta.** Ao sair, trocar de conta ou empresa, ou detectar perda de permissão, descarte o cache afetado no cliente, encerre as assinaturas anteriores e impeça respostas pendentes ou eventos antigos de preencher a tela. Se houver Realtime, autorize o canal ou recurso no servidor e garanta que a revogação também se aplique às assinaturas já abertas.
+
+## Gravações e falhas
+
+- **Grave só a alteração autorizada.** Aceite apenas os campos editados que o contrato e a permissão permitem. Valide as regras do negócio com o estado do servidor. Use uma transação quando etapas compartilharem uma regra de consistência. Depois de confirmar a gravação, devolva apenas o que o cliente precisa para atualizar os registros e agregados afetados.
+- **Trate repetições e conflitos.** Se a conexão cair, a resposta pode se perder depois de a gravação ter sido concluída. Se repetir a ação puder duplicar efeitos, use uma chave única de operação no escopo autorizado e registre a deduplicação na mesma transação que a alteração. Uma repetição idêntica pode recuperar o resultado já confirmado após autorizar o acesso. Recuse a mesma chave com conteúdo diferente. Se duas edições puderem sobrescrever uma à outra, defina a regra de conflito. Para impedir que uma edição desatualizada sobrescreva outra, verifique a versão no momento de gravar e deixe a pessoa revisar o estado atual. [Execução com filas, integrações e retomada](execucao-e-observabilidade.md)
+
+## Evidências antes de usar dados reais
+
+1. Execute cada leitura e gravação com uma conta autorizada e com outra sem a mesma permissão. Se houver várias empresas, use também contas de mesmo papel em empresas distintas. Confira pela API que listas, contagens, arquivos e eventos respeitam o mesmo escopo e que uma gravação recusada não muda o estado.
+2. Aqueça o cache com uma conta e troque de sessão com uma leitura pendente. Confira que os dados anteriores somem e que nem a resposta atrasada nem os eventos antigos voltam a aparecer. Se houver Realtime, teste também a perda de acesso com o canal aberto.
+3. Quando a operação puder ser repetida, simule a perda da resposta após a gravação e confirme no estado persistido quantas vezes os efeitos ocorreram. Teste edições concorrentes quando o produto permitir e verifique o resultado que a interface mostra.
+4. Meça abertura, paginação e ações com dados fictícios da ordem de grandeza esperada, tanto na primeira leitura quanto com cache aquecido. Use o orçamento de cada fluxo e a meta de desempenho da skill. Registre ambiente, chamadas, bytes, tempo e pendências. [Verificações de tela e desempenho](padroes.md)
+
+Corrija falhas de acesso e consistência antes de operar com dados reais. Para requisitos de segurança do aplicativo inteiro, como identidade, sessões, armazenamento e configuração de produção, use uma referência de verificação apropriada ao projeto. [OWASP Application Security Verification Standard](https://owasp.org/www-project-application-security-verification-standard/)

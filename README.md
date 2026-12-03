@@ -2,7 +2,7 @@
 
 # Otimização de telas e APIs
 
-**Use esta skill ao desenvolver qualquer plataforma web com auxílio de IA, sempre que houver telas que consultam dados.** Ela orienta o Codex a definir os contratos entre frontend e backend, controlar a frequência de consultas e tarefas em segundo plano e verificar o desempenho antes da entrega.
+**Use esta skill ao desenvolver uma plataforma web com auxílio de IA, sempre que houver telas que consultam dados.** Ela orienta o Codex a definir permissões e contratos de dados, controlar a carga do servidor e verificar segurança e desempenho nos fluxos alterados.
 
 [Quando usar](#quando-usar) · [Padrões técnicos](#padrões-técnicos) · [Exemplo](#exemplo-de-painel-de-tarefas) · [Validação na aba Rede](#como-verificar-o-resultado) · [Instalação](#instalar-no-codex)
 
@@ -12,16 +12,17 @@ Aplique a skill em SaaS, CRMs, ERPs, e-commerce, portais e sistemas internos, do
 
 Os princípios se aplicam ao framework e à infraestrutura que o projeto já usa. O Codex trabalha com os contratos existentes e verifica quais consumidores precisam ser preservados.
 
-### Otimize as telas do seu projeto
+### Comece por um fluxo completo
 
-Com a skill instalada, comece por um fluxo real. Este pedido pode ser adaptado à tela que você quer criar ou melhorar.
+Se estiver começando do zero, escolha uma tela e implemente a lista, o detalhe e a principal ação antes de replicar o padrão. Defina quem pode acessar cada operação. Use dados fictícios com volume representativo e teste contas de escopos diferentes quando houver separação por empresa, papel ou proprietário. [Guia do primeiro fluxo seguro](otimizacao-de-telas/references/inicio-seguro.md)
 
 ```text
-$otimizacao-de-telas Revise a tabela de pedidos e a API que a atende.
-Mapeie cada ação da tela, a consulta disparada e os campos utilizados.
-Implemente as melhorias necessárias, preservando permissões e contratos.
-Valide a abertura, os filtros e a edição na aba Rede.
-Registre chamadas, bytes transferidos e tempo até a tela ficar utilizável.
+$otimizacao-de-telas Construa o primeiro fluxo de pedidos com lista, detalhe e edição.
+Defina quem pode ler e editar cada pedido e quais campos cada ação usa.
+Valide a paginação na fonte e teste a edição, incluindo acesso proibido
+e o que acontece se a conexão cair enquanto o pedido é salvo.
+Use dados fictícios representativos. Registre chamadas, bytes, tempo até
+a tela ficar utilizável e quais verificações ficaram pendentes.
 ```
 
 ## Padrões técnicos

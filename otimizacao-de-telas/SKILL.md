@@ -5,9 +5,13 @@ description: Use ao planejar, implementar ou revisar telas web com dados e suas 
 
 # Otimização de telas
 
-Antes de propor a implementação, identifique para cada bloco os campos necessários, o evento que dispara a consulta e o que pode ser exibido enquanto ela está pendente. Preserve os contratos de outros consumidores e reutilize os mecanismos de consulta do projeto quando respeitarem estas regras.
-
 **Em toda requisição de dados**, inclusive nas leituras auxiliares da abertura e nas respostas de gravação, limite no servidor os registros, campos e relações ao que a interface exibe ou a ação usa naquele momento. Inclua somente os identificadores e metadados necessários ao fluxo.
+
+## Antes de construir
+
+- Para cada bloco, defina quem pode acessar quais dados, os campos necessários, o gatilho da consulta e o que pode aparecer enquanto ela carrega. Estime volume e concorrência. Em sistemas existentes, preserve os contratos dos consumidores e reutilize os mecanismos que já atendem ao fluxo.
+- Comece por um fluxo completo com dados fictícios representativos, da lista à ação principal. Valide no servidor o acesso ao recurso em cada operação. Se houver empresas, papéis ou proprietários diferentes, teste operações permitidas e negadas com contas distintas antes de usar dados reais.
+- Em projetos novos, ou ao mudar permissões, cache, assinaturas ou gravações, siga o [guia do primeiro fluxo seguro](references/inicio-seguro.md).
 
 ## Contrato de dados
 

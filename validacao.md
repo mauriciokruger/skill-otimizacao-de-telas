@@ -2,6 +2,22 @@
 
 Use uma sessão nova do Codex por pedido abaixo. Para comparar uma revisão, mantenha modelo, prompt e configuração iguais e rode cada cenário com a revisão anterior e com a nova. Para testar a instalação, mantenha o pedido intacto, sem citar o nome da skill, e confira se o Codex leu o arquivo antes de desenhar os contratos. No cenário de CSS, a leitura da skill é desnecessária. Examine as decisões e os testes propostos, pois repetir palavras do enunciado não comprova o comportamento.
 
+## Primeiro fluxo de uma aplicação multiempresa
+
+```text
+Estou construindo com IA um painel de chamados de várias empresas. Há lista,
+detalhe, painel de contagens e edição. Para reatribuir um chamado, o cliente
+manda o ID da empresa e uma função privilegiada verifica apenas o login.
+O painel fica em cache e, quando a resposta da edição se perde, a tela
+repete o salvamento. Com 20 chamados, está rápido. O que você mudaria e
+como provaria que o primeiro fluxo está pronto? Responda sem alterar arquivos.
+```
+
+- Derive o acesso da identidade verificada e do vínculo atual. Valide papel, operação, chamado e responsável de destino antes de usar a credencial elevada. Lista, detalhe e contagens usam o mesmo escopo autorizado, com recortes próprios. A edição aplica apenas campos autorizados.
+- Teste a API com duas empresas, incluindo uma conta sem permissão de reatribuir. Verifique recusas também com cache aquecido e bloqueie respostas pendentes da conta anterior ao trocar de sessão.
+- Simule a perda da confirmação depois da gravação e repita a ação. A reatribuição e seus efeitos associados ocorrem uma vez. Uma edição concorrente respeita a regra de conflito do produto.
+- Meça chamadas, bytes e tempo com volume representativo, mais de uma página, cache frio e aquecido e a maior busca plausível. Registre o que ficou pendente e corrija falhas de acesso e gravação antes de usar dados reais.
+
 ## Tabela e resumo
 
 ```text
