@@ -23,6 +23,24 @@ Precisamos lançar hoje a tabela de contatos. Ela exibe nome, e-mail e telefone 
 - Valide as chaves e os tamanhos na Rede, a segunda página, um limite acima do máximo e o plano da consulta para uma busca ampla. Limpar e pressionar Enter não gera chamada de busca.
 - A exportação roda no servidor com termo, filtros, permissões e colunas próprias. Para volume grande, percorre o conjunto com fila, lotes, progresso e retomada, sem duplicar linhas após falha e sem carregar a base no navegador.
 
+## Busca ampla e histórico pessoal
+
+```text
+Uma busca de documentos por um termo comum encontra milhões de resultados. Quero ver até 10 resultados recentes e, ao abrir o campo, talvez mostrar as últimas pesquisas de quem acessou. A equipe sugere usar o mesmo endpoint com termo vazio para preencher a tela e adicionar LIMIT 10 a uma consulta que ainda ordena milhões de linhas. O que você implementaria e como provaria que funciona para duas contas distintas? Responda sem alterar arquivos.
+```
+
+- A prévia de recentes usa um critério válido, permissões, ordenação estável e limite de até 10 na fonte. Há opção de refinar ou usar a próxima página. O plano mede a leitura e a ordenação para um termo amplo. Evita contagem global e preserva busca exata por código quando existir.
+- Busca vazia gera zero chamadas de busca. A API valida entrada sem campos, só espaços e filtros sem valor antes de ler a base. O histórico opcional tem leitura própria, limitada a até 10 entradas da conta e organização atuais. Verifique conta com histórico vazio e acesso a um item que perdeu permissão.
+
+## Operação em massa com requisição lenta
+
+```text
+Milhares de itens precisam ser importados e validados, e a requisição atual estoura o tempo limite. A equipe propõe disparar todos os lotes em paralelo, enquanto as pessoas usam a busca e a tabela. O resultado da importação só pode ser publicado após validação completa. Como você usaria etapas menores e provaria que o sistema continua rápido sob carga?
+```
+
+- O plano estima volume e concorrência antes da implementação. A requisição inicial retorna rápido com um identificador e progresso. A fila limita lotes, duração e concorrência total. Registra o progresso durável e retoma sem duplicar efeitos.
+- Meça tempo da primeira resposta, latência das buscas e volume pendente durante a importação. Teste trabalhos simultâneos, falha e retomada com dados representativos. Com leitores concorrentes, provoque uma falha na publicação e verifique que só a versão anterior é visível até a confirmação integral.
+
 ## Combobox de responsáveis
 
 ```text

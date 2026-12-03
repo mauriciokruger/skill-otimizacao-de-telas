@@ -16,6 +16,14 @@ Se um webhook ou uma gravação confirmada já representa a mudança, use esse f
 
 Agrupe chamadas que dependem dos mesmos dados e limite concorrência, tamanho do lote, campos e intervalo de datas. Reaproveite dados de apresentação no cache por escopo quando houver uma regra de expiração ou invalidação. Calcule e valide no servidor os dados decisivos para vender, cobrar ou aprovar. Teste alterações de preço ou estoque entre exibição e confirmação. Se o preço autorizado pelo comprador tiver mudado, apresente o novo valor para confirmação antes da cobrança. Ao mudar um endpoint compartilhado, verifique clientes antigos e libere o comportamento novo conforme a compatibilidade de cada projeto. Se houver muitas chamadas `OPTIONS`, meça o preflight separadamente e confira a política de CORS antes de ajustar o seu tempo de cache. A autenticação e a autorização continuam na requisição protegida.
 
+## Planejamento de operações de alto volume
+
+Antes de implementar uma importação, exportação, reprocessamento, sincronização ou atualização em massa, estime registros por execução, volume futuro e quantas pessoas ou rotinas podem iniciar o trabalho ao mesmo tempo. Defina o tempo aceitável até a primeira resposta e até a conclusão. Estabeleça limites por rodada e de concorrência total, inclusive entre trabalhos da mesma fila.
+
+Em uma importação, a tela pode receber uma validação inicial curta, o identificador do trabalho e o estado pendente. O worker valida e processa lotes com retomada. Mostre o progresso e os erros no escopo autorizado e libere o resultado quando estiver pronto. Se a regra de negócio exigir publicação integral, prepare uma versão temporária e só a torne ativa de forma atômica após a validação completa.
+
+Teste com o maior volume plausível e com operações simultâneas. Acompanhe o tempo da primeira resposta, a duração dos lotes, o uso de recursos, a idade da fila e a latência das telas enquanto o worker roda. Ajuste tamanho e concorrência dos lotes a partir dessas medidas. Um único pedido de importação pode disparar muitas etapas, mas o total em execução precisa respeitar a capacidade medida do serviço.
+
 ## Filas, cadência e sincronização
 
 1. **Selecione somente o trabalho devido.** No banco, filtre por escopo, estado, janela de atividade e horário de execução ou próxima revisão. Use ordenação estável por prioridade, vencimento e ID conforme o fluxo. Quando fizer sentido, mantenha um índice coerente com esse recorte e confirme o plano com volume representativo. Uma verificação leve pode evitar a chamada da função quando a fila estiver vazia. O worker continua responsável por reservar e validar o que processa.

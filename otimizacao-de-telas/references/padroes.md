@@ -2,6 +2,14 @@
 
 Reutilize a API e a biblioteca de consultas do projeto. Os caminhos abaixo ilustram os contratos. Autorize cada consulta no servidor e preserve o escopo da organização e do usuário também nas chaves de cache, nos detalhes e nos arquivos exportados.
 
+## Busca ampla e histórico pessoal
+
+Em um acervo com milhões de documentos, `GET /documentos/busca?q=relatorio&ordem=recentes&limite=10` pode mostrar até 10 documentos recentes que correspondem ao termo e que o usuário pode acessar. Filtre na fonte, ordene pela data relevante e pelo ID e limite a consulta. Ofereça próxima página por cursor ou filtros por período e categoria. Para buscas por código, preserve a correspondência exata. Um termo amplo pode ser válido sem contagem total dos resultados.
+
+Confira o plano com termos comuns e volume representativo. Um `LIMIT 10` pode limitar apenas o retorno se a fonte ainda tiver que ler ou ordenar milhões de registros. Ajuste os índices ou a estratégia ao termo, ao escopo e à ordenação usados. Se o produto precisar limitar o escopo para atender ao prazo, deixe a ação de refinar clara antes de disparar a consulta cara.
+
+Na validação da busca, trate campos omitidos, espaços e o valor padrão de filtro «Todos» como ausência de critério. Ao abrir a busca vazia, o componente pode mostrar até 10 buscas do próprio usuário, se oferecer histórico. Use memória local isolada por sessão ou uma leitura própria, como `GET /me/historico-de-busca?recurso=documentos&limite=10`, quando o painel de histórico estiver visível. Sempre limite por usuário e organização. Se o histórico apontar para um item, o acesso ao abrir ou exibir o item depende da permissão atual. Ao selecionar um termo do histórico, faça uma busca normal com o critério preenchido.
+
 ## Contatos e busca paginada
 
 Uma tabela de contatos exibe nome, e-mail e telefone. O ID é necessário para abrir a edição ou pedir a exclusão. A consulta seleciona exatamente essas quatro colunas. Uma linha de exemplo tem este formato.
@@ -70,6 +78,8 @@ Registre a ação, o ambiente, o perfil de rede, o volume e a amostra. Por fluxo
 | Atrasar ou provocar falha no resumo | Lista utilizável antes do resumo. Skeleton, erro com nova tentativa e zero verdadeiro aparecem em seus estados correspondentes. |
 | Digitar abaixo do mínimo e inverter a ordem das respostas | Termo curto não gera consulta. O termo atual vence e o rótulo selecionado permanece disponível. |
 | Limpar a busca e pressionar Enter | Zero chamadas de busca e nenhuma sugestão reaparece por resposta atrasada. A API rejeita ou responde vazio a uma chamada direta sem critério e sem consultar a tabela. |
+| Buscar um termo comum em um acervo com milhões de documentos | A prévia de recentes retorna até 10 correspondências autorizadas. A data e o ID estabilizam a ordenação, e o plano comprova o custo da leitura. |
+| Abrir o histórico em duas contas | Cada conta vê até 10 entradas próprias, inclusive a situação de histórico vazio. Nenhuma chamada ao endpoint de busca com critério vazio. |
 | Abrir, fechar e trocar de item durante o carregamento | Modal imediato. Consulta por ID iniciada na abertura. Campos preenchidos com os dados do item atual. Histórico consultado ao abrir a aba. |
 | Exportar da segunda página com filtros e colunas definidas | Exportação cobre a quantidade esperada em todo o conjunto filtrado. Cabeçalhos e permissões correspondem à seleção e à sessão. A tabela continua utilizável. |
 | Interromper a exportação em fila após gravar um lote | O trabalho retoma com memória e concorrência limitadas. O arquivo final tem todas as linhas filtradas e autorizadas, sem duplicar o lote já gravado. |
