@@ -2,7 +2,7 @@
 
 # Otimização de telas e APIs
 
-**Use esta skill ao desenvolver qualquer plataforma web com auxílio de IA, sempre que houver telas que consultam dados.** Ela orienta o Codex a definir os contratos entre frontend e backend, controlar a carga das consultas e verificar o desempenho antes da entrega.
+**Use esta skill ao desenvolver qualquer plataforma web com auxílio de IA, sempre que houver telas que consultam dados.** Ela orienta o Codex a definir os contratos entre frontend e backend, controlar a frequência de consultas e tarefas em segundo plano e verificar o desempenho antes da entrega.
 
 [Quando usar](#quando-usar) · [Padrões técnicos](#padrões-técnicos) · [Exemplo](#exemplo-de-painel-de-tarefas) · [Validação na aba Rede](#como-verificar-o-resultado) · [Instalação](#instalar-no-codex)
 
@@ -30,10 +30,14 @@ Registre chamadas, bytes transferidos e tempo até a tela ficar utilizável.
 | --- | --- |
 | **Contratos de API** | Em cada leitura, inclusive nas consultas auxiliares, limite os registros no servidor e projete apenas os campos e relações que a ação utiliza. Aplique o mesmo recorte às respostas de gravação, respeitando os contratos compartilhados. |
 | **Tabelas e paginação** | Aplique permissões, filtros e ordenação estável no backend. Retorne apenas a página solicitada e os metadados de navegação usados pela interface. |
-| **Busca e autocomplete** | Consulte a partir de dois caracteres úteis por padrão, ou três quando termos curtos forem amplos demais. Por padrão, aguarde uma pausa de 250 ms e retorne até 20 sugestões. Descarte respostas obsoletas. |
+| **Busca e autocomplete** | Buscas sem critério efetivo geram zero chamadas, inclusive ao limpar e pressionar Enter. Para termos válidos, use debounce, limite de sugestões e descarte respostas obsoletas. Valide o critério também na API. |
 | **Carregamento progressivo** | Separe lista, totais e detalhes. Abra o modal com skeleton, consulte o registro por ID e carregue as abas sob demanda. Mostre cada bloco assim que seus dados estiverem prontos. |
 | **Carga do servidor** | Compartilhe chamadas idênticas em andamento no mesmo escopo de acesso. Evite consultas por linha, suspenda atualizações periódicas fora de uso e limite retentativas e concorrência conforme a capacidade do serviço. |
+| **Funções, Realtime e filas** | Consulte quando houver ação, evento ou trabalho elegível. Reaproveite assinaturas, agrupe consultas e use lotes limitados e retomáveis para tarefas que crescem com a base. |
+| **Crons e retenção** | Valide vazão e prazo antes de mudar a frequência. Identifique quem usa o histórico, expire logs técnicos elegíveis em lotes e meça disco, RAM, CPU e I/O separadamente. |
 | **Exportações** | Use uma operação dedicada no servidor, com filtros, permissões e colunas autorizadas. Para volumes grandes, processe em lotes e use execução assíncrona quando necessário. |
+
+[Ver os padrões de execução e observabilidade](otimizacao-de-telas/references/execucao-e-observabilidade.md)
 
 ## Exemplo de painel de tarefas
 
@@ -46,6 +50,7 @@ Uma equipe tem **1.200 tarefas**. A tabela mostra título, situação e respons�
 | Abrir a lista de tarefas abertas | `GET /tarefas?situacao=aberta&pagina=1&limite=20` | Até 20 tarefas com os campos da tabela e a indicação da próxima página. |
 | Exibir o resumo por situação | `GET /tarefas/resumo?situacao=aberta` | Contagens sobre todo o conjunto autorizado que corresponde aos filtros. A lista pode aparecer enquanto o resumo carrega. |
 | Buscar um responsável | `GET /pessoas/opcoes?q=ana&limite=20` | Até 20 opções com ID, rótulo e apenas o contexto exibido. |
+| Apagar a busca e pressionar Enter | Nenhuma chamada de busca | As sugestões são limpas e o responsável selecionado permanece visível. |
 | Abrir a edição | `GET /tarefas/59/edicao` | Campos do formulário da tarefa 59. O histórico é consultado ao abrir sua aba. |
 | Exportar o resultado filtrado | `POST /tarefas/exportacoes` | Arquivo ou identificador do processamento. A exportação cobre todo o conjunto filtrado e autorizado. |
 
@@ -117,7 +122,7 @@ Para orientar o Codex a ler a skill em todos os seus projetos, adicione este tre
 ```markdown
 ## Otimização de telas
 
-Antes de planejar, criar, alterar ou revisar telas que consultam dados ou as APIs que as atendem, leia e aplique o arquivo `~/.agents/skills/otimizacao-de-telas/SKILL.md`.
+Antes de planejar, criar, alterar ou revisar telas que consultam dados e suas APIs, funções, filas ou crons, leia e aplique o arquivo `~/.agents/skills/otimizacao-de-telas/SKILL.md`.
 ```
 
 Para instalar junto com um projeto, versione a pasta em `.agents/skills/otimizacao-de-telas` na raiz. Adicione a instrução ao `AGENTS.md` do projeto com o caminho relativo `.agents/skills/otimizacao-de-telas/SKILL.md`. [Documentação sobre AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)

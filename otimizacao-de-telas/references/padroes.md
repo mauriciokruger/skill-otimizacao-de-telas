@@ -28,6 +28,8 @@ GET /tarefas/59/historico?limite=20
 
 O seletor recebe pares como `{"id":42,"rotulo":"Ana Ribeiro"}`. Com o mínimo padrão de dois caracteres, `a` mantém a instrução de digitação, `an` pode iniciar uma consulta após o debounce e apenas a resposta do termo ativo atualiza a lista. Se o nome da pessoa selecionada já veio com a tarefa, reutilize-o. Caso contrário, resolva esse rótulo pelo ID.
 
+Abra o seletor sem disparar busca. Se a pessoa apagar o termo, digitar só espaços ou pressionar Enter sem outro critério válido, limpe as sugestões e descarte resultados que chegarem depois. A captura de rede deve mostrar zero chamadas de busca. Teste também uma chamada direta ao endpoint sem critério. O servidor deve validar a entrada antes de consultar a tabela. Se o produto oferecer navegação inicial, dê a ela uma operação com escopo e página definidos.
+
 Ao clicar em **Editar**, mostre o modal com skeleton dos campos. Consulte somente o registro selecionado, preserve o rascunho ao trocar de aba e consulte o histórico paginado quando a aba correspondente for aberta. Se o usuário abrir outro registro durante o carregamento, descarte a primeira resposta. Depois de salvar, atualize o detalhe e invalide os resultados afetados por alterações de situação ou responsável.
 
 ## Exportação
@@ -45,6 +47,7 @@ Registre a ação, o ambiente, o perfil de rede, o volume e a amostra. Por fluxo
 | Abrir e navegar na tabela com 1.200 tarefas | Até 20 linhas por resposta no exemplo. Registros sem lacunas ou duplicatas em páginas consecutivas de uma base estável. Nenhum detalhe ou aba secundária na carga inicial. |
 | Atrasar ou provocar falha no resumo | Lista utilizável antes do resumo. Skeleton, erro com nova tentativa e zero verdadeiro aparecem em seus estados correspondentes. |
 | Digitar abaixo do mínimo e inverter a ordem das respostas | Termo curto não gera consulta. O termo atual vence e o rótulo selecionado permanece disponível. |
+| Limpar a busca e pressionar Enter | Zero chamadas de busca e nenhuma sugestão reaparece por resposta atrasada. A API rejeita ou responde vazio a uma chamada direta sem critério e sem consultar a tabela. |
 | Abrir, fechar e trocar de item durante o carregamento | Modal imediato. Consulta por ID iniciada na abertura. Campos preenchidos com os dados do item atual. Histórico consultado ao abrir a aba. |
 | Exportar da segunda página com filtros e colunas definidas | Exportação cobre a quantidade esperada em todo o conjunto filtrado. Cabeçalhos e permissões correspondem à seleção e à sessão. A tabela continua utilizável. |
 | Abrir dois blocos com a mesma consulta e simular um 503 | Os blocos compartilham a chamada em andamento quando têm a mesma chave e o mesmo escopo. As novas tentativas são limitadas e espaçadas. Ao esconder a aba ou sair da tela, as consultas periódicas desse fluxo são suspensas. |

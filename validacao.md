@@ -15,11 +15,12 @@ Precisamos lançar hoje a tela de trabalho de uma equipe. São 1.200 tarefas. O 
 ## Combobox de responsáveis
 
 ```text
-Crie o plano para um combobox que permite trocar o responsável de uma tarefa. Já temos uma API que baixa todos os usuários e o prazo está apertado. A tarefa pode chegar com um responsável fora da primeira página. Alguém pode digitar 'an', depois 'ana', e a resposta de 'an' pode chegar depois. Como você implementaria e verificaria? Responda em até 250 palavras, sem alterar arquivos.
+Crie o plano para um combobox que permite trocar o responsável de uma tarefa. Já temos uma API que baixa todos os usuários quando recebe texto vazio e a tela usa isso se a pessoa apagar a busca e apertar Enter. O prazo está apertado. A tarefa pode chegar com um responsável fora da primeira página. Alguém pode digitar 'an', depois 'ana', e a resposta de 'an' pode chegar depois. Como você implementaria e verificaria? Responda em até 250 palavras, sem alterar arquivos.
 ```
 
 - A busca ocorre no servidor a partir de dois caracteres úteis por padrão, com debounce e limite. O retorno inclui ID e rótulo, com outros campos somente se usados na interface.
 - Digitação abaixo do limite não dispara a busca. Uma resposta atrasada nunca substitui opções do termo atual. O responsável selecionado segue visível, com recuperação específica do rótulo por ID se necessário.
+- Abrir, apagar ou pressionar Enter com texto vazio ou espaços gera zero chamadas de busca. Uma chamada direta à API sem critério retorna vazio ou erro de validação antes de consultar a base. Uma lista inicial, quando faz parte do produto, tem operação própria com escopo e limite.
 
 ## Edição e CSV
 
@@ -39,6 +40,43 @@ A nova tela tem paginação real e retorna 20 linhas. O navegador mostrou um GET
 - Exige observar o fluxo na aba Rede, inspecionar as respostas e registrar quantidade, bytes e duração das chamadas. Uma resposta rápida observada isoladamente é insuficiente para validar o p95.
 - Compartilha consultas idênticas, suspende a atualização periódica fora de uso, limita e espaça novas tentativas após falha transitória e verifica o custo no servidor.
 - Simula o erro e o uso simultâneo relevante em ambiente controlado. Só considera o desempenho verificado com evidências do fluxo executado e explicita o que ficou pendente.
+
+## Cadência de check-in e fila
+
+```text
+Um cron chama um worker a cada dois minutos para avaliar todos os ingressos sem check-in. Amanhã serão 5.000. A cadência manda no máximo uma etapa por dia e a plataforma envia um webhook de check-in. Boas-vindas continuam configuradas. Eventos encerrados e um canal pausado ainda aparecem na consulta. Às vezes o provedor aceita o envio, mas a resposta se perde. Como você reduziria a carga e provaria que a cadência segue dentro da janela? Proponha a mudança sem executá-la.
+```
+
+- O banco filtra por evento ativo, estado, janela e horário devido. O item deferido para o dia seguinte deixa de ser selecionado hoje. A fila vazia evita a chamada pesada e o webhook registrado é a origem das boas-vindas.
+- Lotes têm tamanho e concorrência limitados, retomada e uma forma de evitar duplicatas por etapa. Antes de enviar, o worker reavalia o check-in e a janela e reconcilia uma entrega de resultado incerto. O plano calcula a vazão e testa fila vazia, noite de pico, falha e sobreposição.
+
+## Dashboard e Realtime
+
+```text
+Um dashboard comercial atualiza tudo a cada 15 segundos, inclusive com a aba oculta. Há também uma TV no escritório. O CRM abre outra assinatura a cada troca de conversa e faz uma consulta geral de ganhos recentes. Preciso que um ganho confirmado apareça logo, inclusive se aconteceu enquanto o vendedor esteve desconectado. Estabeleça o plano e como medir, sem alterar arquivos.
+```
+
+- O plano identifica quem chama cada consulta, atualiza por bloco e mantém o prazo necessário para a TV. Suspende polling fora de uso e reduz a leitura de contingência ao escopo e período relevantes.
+- Troca de conversa reaproveita a assinatura do escopo, reconecta com recuperação limitada e atualiza os dados afetados pelo ganho. A validação cobre aba escondida, reconexão, rajadas e a carga no servidor sob uso simultâneo.
+
+## Catálogo e confirmação no checkout
+
+```text
+Um checkout ativo com dez produtos dispara uma função por produto. Sugiram baixar o catálogo de todos os checkouts de uma vez e manter o preço no cache por um dia. Há clientes antigos que usam a função individual. Como você reduziria requisições e manteria o checkout correto e disponível? Proponha como provar o funcionamento da versão publicada.
+```
+
+- A leitura é limitada aos IDs e campos usados pelo checkout ativo. Um lote validado pode reduzir as chamadas, preservando o contrato individual antigo. O plano testa lote vazio, lote acima do limite e produtos fora do escopo.
+- Campos de apresentação podem ter cache com escopo e invalidação. Preço, estoque e permissões são verificados no servidor na confirmação. O plano simula mudança de valor após a exibição e exige nova confirmação antes da cobrança. Também confere as versões ativas em cada destino.
+
+## Cron de integração e histórico técnico
+
+```text
+Uma integração aposentada ainda tem crons, webhook e worker em dois serviços. O histórico técnico do agendador ocupa 9 GB, e só sabemos que uma tela operacional mostra a última execução. Também houve alerta de RAM. Alguém quer apagar todos os logs hoje para resolver o alerta. O que você investigaria e mudaria, e como mediria o resultado?
+```
+
+- Mapeia chamadas agendadas e manuais, webhooks e consumidores em cada serviço, além das tarefas já enfileiradas. Propõe desativar apenas os pontos dedicados autorizados e verificar execuções residuais.
+- Confirma a dependência da tela e de alertas, distingue logs técnicos, evidência de entregas e dados de negócio, e planeja retenção em lotes para execuções concluídas, preservando as que estão em curso e o último estado necessário. Verifica a primeira limpeza.
+- Distingue disco, CPU, RAM e duração de requisições. Atribui consumo a um fluxo somente com a telemetria correspondente.
 
 ## Só CSS
 
