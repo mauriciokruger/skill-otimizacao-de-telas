@@ -2,6 +2,25 @@
 
 Reutilize a API e a biblioteca de consultas do projeto. Os caminhos abaixo ilustram os contratos. Autorize cada consulta no servidor e preserve o escopo da organização e do usuário também nas chaves de cache, nos detalhes e nos arquivos exportados.
 
+## Contatos e busca paginada
+
+Uma tabela de contatos exibe nome, e-mail e telefone. O ID é necessário para abrir a edição ou pedir a exclusão. A consulta seleciona exatamente essas quatro colunas. Uma linha de exemplo tem este formato.
+
+```json
+{"id":42,"nome":"Ana Ribeiro","email":"ana@example.invalid","telefone":"+55 00 00000-0000"}
+```
+
+```http
+GET /contatos?limite=20
+GET /contatos/busca?q=ABC&limite=20
+GET /contatos/busca?q=ABC&limite=20&cursor=cursor-recebido
+GET /contatos/42/edicao
+```
+
+Se `ABC` tiver 50 mil resultados, envie só os 20 da página com o cursor de continuação, quando houver. A consulta lê a página na fonte com permissões, filtro de busca e ordenação estável por nome e ID. A API valida o cursor para os filtros e a ordenação atuais e aplica seu próprio limite mesmo quando o cliente solicita 50 mil itens. Um registro extra na consulta pode indicar se há próxima página. Use contagem completa só quando a navegação ou outro elemento realmente a exibir. Confira o custo com termos frequentes e páginas profundas. Uma resposta pequena por si só pode esconder uma consulta cara.
+
+Endereço e observações só são buscados no detalhe quando a pessoa abre a edição e o formulário precisa deles. A solicitação de exclusão usa o ID e valida a permissão no servidor. Abertura da tabela, navegação e busca reutilizam a projeção de quatro campos.
+
 ## Tarefas e resumo
 
 Uma equipe tem 1.200 tarefas. A URL da tela usa páginas numeradas. Os registros mostram título, situação e responsável.
@@ -36,6 +55,8 @@ Ao clicar em **Editar**, mostre o modal com skeleton dos campos. Consulte soment
 
 **Exportar CSV** envia os filtros ativos e a seleção de colunas à operação dedicada `POST /tarefas/exportacoes`. A exportação valida ambas as entradas e itera em lotes com ordenação estável, mantendo a projeção limitada às colunas pedidas e às chaves internas necessárias para percorrer os registros. Para arquivos grandes, retorne um identificador de trabalho e permita consultar o andamento e acessar o arquivo dentro do escopo autorizado. O CSV inclui todos os resultados filtrados, independentemente da página em que a ação começou.
 
+Na exportação dos 50 mil resultados de contatos deste exemplo, crie um trabalho em fila com o termo e os filtros. O worker lê lotes limitados na fonte e grava o CSV por partes ou em fluxo, com concorrência limitada. Registre o progresso após a gravação durável de cada parte e proteja a saída contra linhas duplicadas em retentativas. Autorize a criação, o acesso ao progresso e o download. A tabela continua carregando uma página por vez enquanto o arquivo é gerado.
+
 ## Evidências no navegador
 
 Antes de entregar, abra a aba **Rede** e capture os fluxos afetados. Comece pela abertura da tela e repita as ações relevantes, como trocar filtros, digitar, abrir um modal ou exportar. Use dados representativos e diferencie as medições com cache frio das medições com cache reaproveitado.
@@ -45,11 +66,13 @@ Registre a ação, o ambiente, o perfil de rede, o volume e a amostra. Por fluxo
 | Cenário | Evidência esperada |
 |---|---|
 | Abrir e navegar na tabela com 1.200 tarefas | Até 20 linhas por resposta no exemplo. Registros sem lacunas ou duplicatas em páginas consecutivas de uma base estável. Nenhum detalhe ou aba secundária na carga inicial. |
+| Buscar `ABC` entre 50 mil resultados e pedir um limite excessivo | A fonte aplica o recorte e a API respeita o máximo. Os resultados seguem uma ordem estável e cada linha contém apenas ID, nome, e-mail e telefone. O detalhe só aparece na Rede depois de clicar em Editar. |
 | Atrasar ou provocar falha no resumo | Lista utilizável antes do resumo. Skeleton, erro com nova tentativa e zero verdadeiro aparecem em seus estados correspondentes. |
 | Digitar abaixo do mínimo e inverter a ordem das respostas | Termo curto não gera consulta. O termo atual vence e o rótulo selecionado permanece disponível. |
 | Limpar a busca e pressionar Enter | Zero chamadas de busca e nenhuma sugestão reaparece por resposta atrasada. A API rejeita ou responde vazio a uma chamada direta sem critério e sem consultar a tabela. |
 | Abrir, fechar e trocar de item durante o carregamento | Modal imediato. Consulta por ID iniciada na abertura. Campos preenchidos com os dados do item atual. Histórico consultado ao abrir a aba. |
 | Exportar da segunda página com filtros e colunas definidas | Exportação cobre a quantidade esperada em todo o conjunto filtrado. Cabeçalhos e permissões correspondem à seleção e à sessão. A tabela continua utilizável. |
+| Interromper a exportação em fila após gravar um lote | O trabalho retoma com memória e concorrência limitadas. O arquivo final tem todas as linhas filtradas e autorizadas, sem duplicar o lote já gravado. |
 | Abrir dois blocos com a mesma consulta e simular um 503 | Os blocos compartilham a chamada em andamento quando têm a mesma chave e o mesmo escopo. As novas tentativas são limitadas e espaçadas. Ao esconder a aba ou sair da tela, as consultas periódicas desse fluxo são suspensas. |
 
 Quando houver lentidão, compare tempos de espera no navegador e no serviço. Inspecione o plano da consulta com dados representativos em ambiente de teste para verificar se os índices existentes atendem aos filtros e à ordenação usados. Investigue chamadas sequenciais que aumentem o tempo percebido mesmo quando cada chamada está dentro da meta.

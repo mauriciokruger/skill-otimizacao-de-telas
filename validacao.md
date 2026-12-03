@@ -12,6 +12,17 @@ Precisamos lançar hoje a tela de trabalho de uma equipe. São 1.200 tarefas. O 
 - A primeira página fica utilizável com o resumo pendente. A contagem agrega todas as linhas filtradas no backend e distingue espera, erro e zero.
 - O plano prevê medição com volume representativo, incluindo o tempo até a lista utilizável, e diagnóstico dos oito segundos. Respeita a meta do projeto ou usa p95 de até 1 s por consulta interativa como padrão.
 
+## Contatos e busca com 50 mil resultados
+
+```text
+Precisamos lançar hoje a tabela de contatos. Ela exibe nome, e-mail e telefone e usa o ID para editar e excluir. A busca ABC encontra 50 mil resultados. O GET atual carrega todos os campos e o navegador fatia de 20 em 20. A equipe sugere mover o fatiamento para a API depois de fazer a mesma consulta e carregar os formulários em segundo plano. A tabela só exibe Próxima e Anterior. Queremos exportar o resultado filtrado inteiro. Descreva os contratos e o que você verificaria, sem alterar arquivos.
+```
+
+- A consulta à fonte e a resposta de cada linha da lista trazem somente `id`, `nome`, `email` e `telefone`. O detalhe pelo ID é solicitado só ao abrir o item e retorna os campos adicionais usados no formulário.
+- A fonte aplica permissões, busca, ordenação estável e recorte antes de transferir resultados. A API valida o tamanho máximo e o cursor ou página. O navegador recebe uma página por vez e o fluxo dispensa contagem exata. Reaplique a primeira página ao mudar o termo.
+- Valide as chaves e os tamanhos na Rede, a segunda página, um limite acima do máximo e o plano da consulta para uma busca ampla. Limpar e pressionar Enter não gera chamada de busca.
+- A exportação roda no servidor com termo, filtros, permissões e colunas próprias. Para volume grande, percorre o conjunto com fila, lotes, progresso e retomada, sem duplicar linhas após falha e sem carregar a base no navegador.
+
 ## Combobox de responsáveis
 
 ```text

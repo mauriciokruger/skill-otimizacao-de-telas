@@ -28,14 +28,14 @@ Registre chamadas, bytes transferidos e tempo até a tela ficar utilizável.
 
 | Aspecto | O que a skill orienta |
 | --- | --- |
-| **Contratos de API** | Em cada leitura, inclusive nas consultas auxiliares, limite os registros no servidor e projete apenas os campos e relações que a ação utiliza. Aplique o mesmo recorte às respostas de gravação, respeitando os contratos compartilhados. |
-| **Tabelas e paginação** | Aplique permissões, filtros e ordenação estável no backend. Retorne apenas a página solicitada e os metadados de navegação usados pela interface. |
-| **Busca e autocomplete** | Buscas sem critério efetivo geram zero chamadas, inclusive ao limpar e pressionar Enter. Para termos válidos, use debounce, limite de sugestões e descarte respostas obsoletas. Valide o critério também na API. |
+| **Contratos de API** | Se a lista mostra nome, e-mail e telefone, a consulta seleciona somente esses campos e o ID usado nas ações. Campos adicionais são carregados ao abrir o detalhe ou a edição. |
+| **Tabelas e paginação** | Toda listagem remota é paginada no backend, com permissões, filtros e ordenação aplicados na fonte. O navegador recebe só a página solicitada. |
+| **Busca e autocomplete** | Uma busca com 50 mil resultados entrega uma página por vez. Buscas sem critério geram zero chamadas, inclusive ao limpar e pressionar Enter. Autocomplete usa debounce e limite de sugestões. A API também valida o critério. |
 | **Carregamento progressivo** | Separe lista, totais e detalhes. Abra o modal com skeleton, consulte o registro por ID e carregue as abas sob demanda. Mostre cada bloco assim que seus dados estiverem prontos. |
 | **Carga do servidor** | Compartilhe chamadas idênticas em andamento no mesmo escopo de acesso. Evite consultas por linha, suspenda atualizações periódicas fora de uso e limite retentativas e concorrência conforme a capacidade do serviço. |
 | **Funções, Realtime e filas** | Consulte quando houver ação, evento ou trabalho elegível. Reaproveite assinaturas, agrupe consultas e use lotes limitados e retomáveis para tarefas que crescem com a base. |
 | **Crons e retenção** | Valide vazão e prazo antes de mudar a frequência. Identifique quem usa o histórico, expire logs técnicos elegíveis em lotes e meça disco, RAM, CPU e I/O separadamente. |
-| **Exportações** | Use uma operação dedicada no servidor, com filtros, permissões e colunas autorizadas. Para volumes grandes, processe em lotes e use execução assíncrona quando necessário. |
+| **Exportações** | Gere o arquivo no servidor com a busca, os filtros e as colunas autorizadas, cobrindo todas as páginas filtradas. Para arquivos grandes, use fila com lotes, progresso e retomada. |
 
 [Ver os padrões de execução e observabilidade](otimizacao-de-telas/references/execucao-e-observabilidade.md)
 
@@ -66,7 +66,7 @@ Uma linha da primeira página pode ter esta projeção.
 }
 ```
 
-[Ver os contratos completos de exemplo](otimizacao-de-telas/references/padroes.md)
+[Ver os contratos de exemplo, incluindo contatos e busca paginada](otimizacao-de-telas/references/padroes.md#contatos-e-busca-paginada)
 
 ## Como verificar o resultado
 
@@ -79,6 +79,7 @@ Uma linha da primeira página pode ter esta projeção.
 | Cenário de teste | Critério de aceite |
 | --- | --- |
 | A base tem mais de uma página | Cada resposta respeita o limite e a navegação preserva filtros e ordem. |
+| A busca encontra 50 mil resultados | A consulta à fonte devolve a página e apenas os campos da lista. A API impõe seu próprio limite e o detalhe é consultado quando o usuário abre o item. |
 | Um resumo atrasa ou falha | A tabela segue utilizável e a falha fica restrita ao bloco do resumo. |
 | Dois blocos pedem a mesma consulta | Uma chamada em andamento é compartilhada quando a chave e o escopo de acesso coincidem. |
 | A aba fica inativa ou a API devolve `503` | As atualizações periódicas são suspensas fora de uso. Falhas transitórias recebem tentativas limitadas e espaçadas. |
