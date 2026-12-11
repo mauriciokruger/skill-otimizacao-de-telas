@@ -50,6 +50,14 @@ Em um quadro paginado, selecione os IDs da página depois de aplicar permissões
 
 Se a autorização de leitura for definida por quadro, reaproveite a decisão entre itens daquele quadro. Vínculos para outros quadros e operações com regra por item continuam sujeitos às respectivas permissões. Separe os contadores por cartão dos totais do painel, que abrangem o conjunto filtrado. Compare uma consulta agregada com leituras em lote usando páginas representativas e confira contagens, payload, plano SQL e tempo HTTP.
 
+## Lista financeira com totais e detalhe
+
+Em uma tela de parcelas, a abertura lê o contexto da empresa ativa e solicita a primeira página. A consulta filtra as empresas autorizadas e o período. Se a tela filtra ou ordena pelo vencimento efetivo, a consulta aplica o calendário a tempo de determinar as chaves corretas da página. Pode calcular o ajuste uma vez por empresa e data quando a regra depender só desse par. Uma indicação de boleto usada apenas para exibição é carregada em lote para os IDs da página. Se o usuário filtrar por boleto, aplique a regra de existência antes de paginar.
+
+Os totais leem os valores e as regras de saldo e situação de todas as parcelas filtradas. Quando página e totais forem pesados juntos, entregue a página primeiro. Ao avançar a lista com os mesmos filtros, reaproveite os totais. Um contador de vencidas agrega a condição correspondente sem montar os detalhes das parcelas. O formulário consulta uma parcela ao abrir, e o histórico e os documentos são lidos nas abas que os exibem.
+
+Confira página inicial e seguinte, ausência de resultados, empate de ordenação, virada de período, baixa parcial e estorno. Inclua parcelas de origens diferentes e uma empresa sem acesso. Compare IDs, ordem, multiplicidade, valores e totais. Repita abertura, busca e detalhe na mesma conexão de teste e confira o custo conforme o [roteiro de memória por conexão](execucao-e-observabilidade.md#consultas-de-alto-volume-e-memória-por-conexão).
+
 ## Seletor e detalhe
 
 ```http
@@ -59,7 +67,7 @@ GET /tarefas/59/edicao
 GET /tarefas/59/historico?limite=20
 ```
 
-O seletor recebe pares como `{"id":42,"rotulo":"Ana Ribeiro"}`. Com o mínimo padrão de dois caracteres, `a` mantém a instrução de digitação, `an` pode iniciar uma consulta após o debounce e apenas a resposta do termo ativo atualiza a lista. Se o nome da pessoa selecionada já veio com a tarefa, reutilize-o. Caso contrário, resolva esse rótulo pelo ID.
+O seletor recebe pares como `{"id":42,"rotulo":"Ana Ribeiro"}`. Com o mínimo padrão de dois caracteres, `a` mantém a instrução de digitação e `an` pode iniciar uma consulta após o debounce. Mostre o estado **Carregando…** até a resposta do termo ativo. Ao fechar, cancele ou descarte o pedido. Se o nome da pessoa selecionada já veio com a tarefa, reutilize-o. Caso contrário, resolva esse rótulo pelo ID. Se as opções forem agrupadas por categoria, use o rótulo de categoria já projetado na opção quando disponível. Quando a seleção precisar preencher outros campos do formulário, consulte-os pelo ID escolhido.
 
 Abra o seletor sem disparar busca. Se a pessoa apagar o termo, digitar só espaços ou pressionar Enter sem outro critério válido, limpe as sugestões e descarte resultados que chegarem depois. A captura de rede deve mostrar zero chamadas de busca. Teste também uma chamada direta ao endpoint sem critério. O servidor deve validar a entrada antes de consultar a tabela. Se o produto oferecer navegação inicial, dê a ela uma operação com escopo e página definidos.
 

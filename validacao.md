@@ -123,6 +123,26 @@ Uma integração aposentada ainda tem crons, webhook e worker em dois serviços.
 - Confirma a dependência da tela e de alertas, distingue logs técnicos, evidência de entregas e dados de negócio, e planeja retenção em lotes para execuções concluídas, preservando as que estão em curso e o último estado necessário. Verifica a primeira limpeza.
 - Distingue disco, CPU, RAM e duração de requisições. Atribui consumo a um fluxo somente com a telemetria correspondente.
 
+## Página financeira e memória por conexão
+
+```text
+Uma tela financeira multiempresa lista 20 parcelas, exibe totais, e abre edição/abas e seletor de fornecedor. O volume esperado é 300 mil parcelas. A equipe quer usar a mesma visão completa para página, totais e abertura, carregando status calculado, anexos e catálogos, e disparar tudo em paralelo. Após várias navegações a RAM sobe mesmo quando o tráfego volta ao normal. Como você desenharia e verificaria esse fluxo antes de publicar? Até 280 palavras.
+```
+
+- Restringe candidatos no banco pelo escopo e pelos filtros seletivos. Calcula antes da página o que define filtro, ordenação ou acesso. Carrega em lote, só para os IDs da página, o que serve à apresentação. Agrega os totais sobre todo o conjunto filtrado com uma projeção mínima.
+- Abre a seção com o menor contexto necessário e pode fazer a página antes dos totais quando as consultas disputarem capacidade. Abas e campos suplementares do fornecedor carregam quando usados. Mostra a espera no seletor e descarta buscas obsoletas.
+- Percorre a cadeia interna das consultas. Compara o custo em conexão nova e após uma sequência realista na mesma conexão, incluindo ociosidade. Distingue planos ou contextos retidos, pico do processo e RAM global. Confere linhas, ordem, valores e permissões com dados representativos, incluindo páginas seguintes e casos especiais.
+
+## Exportações concorrentes e pressão no banco
+
+```text
+Três pessoas pedem exportações grandes enquanto uma importação e um índice novo estão em execução. A RAM do host sobe e a API fica lenta, embora várias chamadas sejam curtas e devolvam pouco. Como proteger as consultas interativas e provar a origem da pressão? Até 220 palavras.
+```
+
+- Dimensiona o limite global pelo recurso disputado e preserva capacidade para as telas. Define lotes, saída incremental e progresso durável. Com telemetria confiável, testa desaceleração ou pausa entre lotes e retomada sem repetir o trabalho confirmado.
+- Mede as operações e separa CPU, espera de I/O, bloqueios, swap, contexto de conexão e RAM do host. Correlaciona a janela com exportações, importação e criação do índice. Compara carga equivalente e deixa explícito o que a telemetria permite atribuir.
+- Trata o índice e a importação como carga concorrente, planeja a janela de execução e verifica o efeito na latência interativa. Acompanha a retomada, a vazão e a idade da fila.
+
 ## Só CSS
 
 ```text

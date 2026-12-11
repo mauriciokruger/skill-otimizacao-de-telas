@@ -32,14 +32,15 @@ a tela ficar utilizável e quais verificações ficaram pendentes.
 | **Contratos de API** | Se a lista mostra nome, e-mail e telefone, a consulta seleciona somente esses campos e o ID usado nas ações. Campos adicionais são carregados ao abrir o detalhe ou a edição. |
 | **Tabelas e paginação** | Toda listagem remota é paginada no backend, com permissões, filtros e ordenação aplicados na fonte. O navegador recebe só a página solicitada. |
 | **Busca e autocomplete** | Buscas válidas entregam uma página por vez. Se a data for relevante, a primeira pode mostrar até 10 correspondências recentes. Busca vazia não dispara consulta. Autocomplete usa debounce e limite. O histórico opcional tem limite e escopo do usuário. |
-| **Carregamento progressivo** | Separe lista, totais e detalhes. Abra o modal com skeleton, consulte o registro por ID e carregue as abas sob demanda. Mostre cada bloco assim que seus dados estiverem prontos. |
+| **Carregamento progressivo** | Separe lista, totais e detalhes. Priorize a página e carregue os totais depois se ambas as consultas disputarem capacidade. Abra o modal com skeleton e carregue as abas sob demanda. |
+| **CPU, RAM e I/O no banco** | Restrinja os candidatos antes dos cálculos caros e complete os dados de apresentação só para a página. Meça o trabalho das consultas internas e a memória que permanece nas conexões reutilizadas. |
 | **Carga do servidor** | Compartilhe chamadas idênticas em andamento no mesmo escopo de acesso. Evite consultas por linha, suspenda atualizações periódicas fora de uso e limite retentativas e concorrência conforme a capacidade do serviço. |
 | **Funções, Realtime e filas** | Consulte quando houver ação, evento ou trabalho elegível. Reaproveite assinaturas, agrupe consultas e use lotes limitados e retomáveis para tarefas que crescem com a base. |
 | **Operações de alto volume** | Planeje a carga e o tempo de resposta antes de construir. Divida o trabalho em etapas e use filas com concorrência limitada, progresso e retomada quando o processamento puder exceder o prazo da requisição. |
 | **Crons e retenção** | Valide vazão e prazo antes de mudar a frequência. Identifique quem usa o histórico, expire logs técnicos elegíveis em lotes e meça disco, RAM, CPU e I/O separadamente. |
-| **Exportações** | Gere o arquivo no servidor com a busca, os filtros e as colunas autorizadas, cobrindo todas as páginas filtradas. Para arquivos grandes, use fila com lotes, progresso e retomada. |
+| **Exportações** | Gere o arquivo no servidor com a busca, os filtros e as colunas autorizadas, cobrindo todas as páginas filtradas. Para arquivos grandes, use fila com lotes, progresso, retomada e limite global de concorrência. |
 
-[Ver os padrões de execução e observabilidade](otimizacao-de-telas/references/execucao-e-observabilidade.md)
+[Ver os padrões de execução e observabilidade](otimizacao-de-telas/references/execucao-e-observabilidade.md) · [Consultar o exemplo financeiro](otimizacao-de-telas/references/padroes.md#lista-financeira-com-totais-e-detalhe)
 
 ## Exemplo de painel de tarefas
 
