@@ -1,132 +1,148 @@
-![Tabela com campos destacados e painel de detalhes, em azul-marinho e verde-lima](docs/assets/capa-otimizacao-de-telas.jpg)
+# Otimização de telas
 
-# Otimização de telas e APIs
+**Se a tela mostra 20 clientes por vez, por que baixar 50 mil fichas?**
 
-**Use esta skill ao desenvolver uma plataforma web com auxílio de IA, sempre que houver telas que consultam dados.** Ela orienta o Codex a definir permissões e contratos de dados, controlar a carga do servidor e verificar segurança e desempenho nos fluxos alterados.
+![De um arquivo cheio de fichas, só as fichas da página aberta seguem para a tela.](docs/assets/lista-de-clientes.jpg)
 
-[Quando usar](#quando-usar) · [Padrões técnicos](#padrões-técnicos) · [Exemplo](#exemplo-de-painel-de-tarefas) · [Validação na aba Rede](#como-verificar-o-resultado) · [Instalação](#instalar-no-codex)
+Uma **skill** é um guia que a inteligência artificial (IA) segue ao criar ou melhorar seu sistema. Este guia ensina a IA a buscar só os dados necessários para cada ação, evitar consultas repetidas ao servidor e mostrar o que está carregando.
+
+Imagine uma lista com **50 mil clientes**. Para mostrar o nome e a cidade dos primeiros **20**, o sistema envia à tela só os dados dessa página. O endereço e o histórico ficam para quando você abrir a ficha. Assim, você recebe menos dados e pode começar a trabalhar mais cedo.
+
+[Como usar no Codex](#como-usar-no-codex) · [Uso com outra IA](#uso-com-outra-ia) · [Como conferir o resultado](#como-conferir-o-resultado)
 
 ## Quando usar
 
-Aplique a skill em SaaS, CRMs, ERPs, e-commerce, portais e sistemas internos, do planejamento à revisão das telas e de suas APIs. Use também para diagnosticar telas lentas, como tabelas que baixam o cadastro inteiro, buscas que disparam a cada tecla ou painéis que aguardam um resumo para aparecer.
+Use ao pedir uma tela nova ou ao melhorar uma que demora para abrir, fica em branco ou trava quando várias pessoas trabalham ao mesmo tempo.
 
-Os princípios se aplicam ao framework e à infraestrutura que o projeto já usa. O Codex trabalha com os contratos existentes e verifica quais consumidores precisam ser preservados.
+| Onde usar | O que muda na prática |
+| --- | --- |
+| Busca de clientes | O sistema espera uma pausa na digitação para procurar “Ana”. Se você apagar o texto, a busca termina. |
+| Painel de vendas | Você já pode usar a lista enquanto o sistema soma as vendas de **todas** as páginas do período. |
+| Edição de cadastro | Ao corrigir um telefone, você vê “Salvando…”. Um clique duplo não envia a alteração duas vezes. |
+| Planilhas | A exportação inclui todos os pedidos filtrados. Se o arquivo for grande, você acompanha o andamento e continua trabalhando. |
+| Acesso em equipe | Se o servidor estiver sobrecarregado, as telas em uso têm prioridade e relatórios pesados podem esperar. |
 
-### Comece por um fluxo completo
+## Enquanto a tela carrega
 
-Se estiver começando do zero, escolha uma tela e implemente a lista, o detalhe e a principal ação antes de replicar o padrão. Defina quem pode acessar cada operação. Use dados fictícios com volume representativo e teste contas de escopos diferentes quando houver separação por empresa, papel ou proprietário. [Guia do primeiro fluxo seguro](otimizacao-de-telas/references/inicio-seguro.md)
+Se o formato da tela já é conhecido, a IA deve criar **um esqueleto do conteúdo**. Esse recurso se chama *skeleton loading*. Os círculos e as barras reservam o lugar das iniciais, dos nomes e das cidades. Se a lista vira cartões no celular, o esqueleto também vira cartões.
+
+<p>
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/assets/carregamento-celular.svg">
+  <img src="docs/assets/carregamento-clientes.svg" alt="Ao carregar, a lista reserva espaço para as iniciais, o nome e a cidade de cada cliente. Uma bolinha indica a análise de um arquivo de formato desconhecido.">
+</picture>
+</p>
+
+**E a bolinha girando?** Ela aparece com uma explicação curta quando ainda é impossível prever o formato do resultado. Assim que o sistema reconhece uma planilha, por exemplo, ele já pode mostrar o esqueleto da tabela enquanto lê as linhas.
+
+Se a consulta falhar, a tela explica o problema e permite tentar de novo. “Nenhum resultado” só aparece depois que a busca termina sem encontrar nada.
+
+## Como usar no Codex
+
+O Codex é uma ferramenta da OpenAI que pode alterar seu sistema. Primeiro, instale o guia. Depois, abra o projeto e diga qual tela quer criar ou melhorar.
+
+### 1. Instale uma vez
+
+Para instalar [a pasta da skill](otimizacao-de-telas), copie esta mensagem e cole na conversa com o Codex.
 
 ```text
-$otimizacao-de-telas Construa o primeiro fluxo de pedidos com lista, detalhe e edição.
-Defina quem pode ler e editar cada pedido e quais campos cada ação usa.
-Valide a paginação na fonte e teste a edição, incluindo acesso proibido
-e o que acontece se a conexão cair enquanto o pedido é salvo.
-Use dados fictícios representativos. Registre chamadas, bytes, tempo até
-a tela ficar utilizável e quais verificações ficaram pendentes.
+Use $skill-installer para instalar
+a pasta otimizacao-de-telas do
+projeto skill-otimizacao-de-telas
+de mauriciokruger no GitHub.
 ```
 
-## Padrões técnicos
+Quando o Codex confirmar a instalação, digite `$otimizacao-de-telas` para selecioná-la. Se ela ainda não aparecer, reinicie o Codex. [Guia de instalação da OpenAI](https://learn.chatgpt.com/docs/build-skills#install-curated-skills-for-local-use)
 
-| Aspecto | O que a skill orienta |
-| --- | --- |
-| **Contratos de API** | Se a lista mostra nome, e-mail e telefone, a consulta seleciona somente esses campos e o ID usado nas ações. Campos adicionais são carregados ao abrir o detalhe ou a edição. |
-| **Tabelas e paginação** | Toda listagem remota é paginada no backend, com permissões, filtros e ordenação aplicados na fonte. O navegador recebe só a página solicitada. |
-| **Busca e autocomplete** | Buscas válidas entregam uma página por vez. Se a data for relevante, a primeira pode mostrar até 10 correspondências recentes. Busca vazia não dispara consulta. Autocomplete usa debounce e limite. O histórico opcional tem limite e escopo do usuário. |
-| **Carregamento progressivo** | Separe lista, totais e detalhes. Priorize a página e carregue os totais depois se ambas as consultas disputarem capacidade. Abra o modal com skeleton e carregue as abas sob demanda. |
-| **CPU, RAM e I/O no banco** | Restrinja os candidatos antes dos cálculos caros e complete os dados de apresentação só para a página. Meça o trabalho das consultas internas e a memória que permanece nas conexões reutilizadas. |
-| **Carga do servidor** | Compartilhe chamadas idênticas em andamento no mesmo escopo de acesso. Evite consultas por linha, suspenda atualizações periódicas fora de uso e limite retentativas e concorrência conforme a capacidade do serviço. |
-| **Funções, Realtime e filas** | Consulte quando houver ação, evento ou trabalho elegível. Reaproveite assinaturas, agrupe consultas e use lotes limitados e retomáveis para tarefas que crescem com a base. |
-| **Operações de alto volume** | Planeje a carga e o tempo de resposta antes de construir. Divida o trabalho em etapas e use filas com concorrência limitada, progresso e retomada quando o processamento puder exceder o prazo da requisição. |
-| **Crons e retenção** | Valide vazão e prazo antes de mudar a frequência. Identifique quem usa o histórico, expire logs técnicos elegíveis em lotes e meça disco, RAM, CPU e I/O separadamente. |
-| **Exportações** | Gere o arquivo no servidor com a busca, os filtros e as colunas autorizadas, cobrindo todas as páginas filtradas. Para arquivos grandes, use fila com lotes, progresso, retomada e limite global de concorrência. |
+Se a skill já estiver instalada, peça ao Codex que compare a cópia local com a [versão do GitHub](otimizacao-de-telas) e atualize as instruções e os exemplos, preservando as suas personalizações.
 
-[Ver os padrões de execução e observabilidade](otimizacao-de-telas/references/execucao-e-observabilidade.md) · [Consultar o exemplo financeiro](otimizacao-de-telas/references/padroes.md#lista-financeira-com-totais-e-detalhe)
+### 2. Adapte um dos pedidos
 
-## Exemplo de painel de tarefas
+**Para criar uma tela**
 
-![Tabela paginada, busca com sugestões e modal de edição com skeleton](docs/assets/fluxo-lista-busca-edicao.jpg)
-
-Uma equipe tem **1.200 tarefas**. A tabela mostra título, situação e responsável. Cada ação carrega um conjunto diferente de dados.
-
-| Ação na tela | Requisição ilustrativa | Resposta esperada |
-| --- | --- | --- |
-| Abrir a lista de tarefas abertas | `GET /tarefas?situacao=aberta&pagina=1&limite=20` | Até 20 tarefas com os campos da tabela e a indicação da próxima página. |
-| Exibir o resumo por situação | `GET /tarefas/resumo?situacao=aberta` | Contagens sobre todo o conjunto autorizado que corresponde aos filtros. A lista pode aparecer enquanto o resumo carrega. |
-| Buscar um responsável | `GET /pessoas/opcoes?q=ana&limite=20` | Até 20 opções com ID, rótulo e apenas o contexto exibido. |
-| Apagar a busca e pressionar Enter | Nenhuma chamada de busca | As sugestões são limpas e o responsável selecionado permanece visível. |
-| Abrir a edição | `GET /tarefas/59/edicao` | Campos do formulário da tarefa 59. O histórico é consultado ao abrir sua aba. |
-| Exportar o resultado filtrado | `POST /tarefas/exportacoes` | Arquivo ou identificador do processamento. A exportação cobre todo o conjunto filtrado e autorizado. |
-
-Uma linha da primeira página pode ter esta projeção.
-
-```json
-{
-  "id": 59,
-  "titulo": "Revisar orçamento",
-  "situacao": "aberta",
-  "responsavelId": 42,
-  "responsavelNome": "Ana Ribeiro"
-}
+```text
+$otimizacao-de-telas
+Crie uma lista de clientes com
+nome, cidade e busca por nome.
+Mostre 20 clientes por página.
+Quero editar o telefone na ficha.
+Teste com dados fictícios e me
+mostre o carregamento no celular
+e no computador.
 ```
 
-[Ver os contratos de exemplo, incluindo contatos e busca paginada](otimizacao-de-telas/references/padroes.md#contatos-e-busca-paginada)
+**Para descobrir por que uma tela está lenta**
 
-## Como verificar o resultado
-
-**A verificação faz parte da entrega.** Execute a abertura da tela e as ações alteradas com volume representativo. Use a aba **Rede** (Network) ou uma captura equivalente. Se o ambiente impedir o teste, registre a verificação como pendente.
-
-1. **Capture o fluxo.** Limpe o registro da aba Rede, recarregue a tela e reproduza uma ação por vez, como paginar, digitar uma busca ou abrir um item.
-2. **Inspecione as respostas.** Abra **Resposta** (Response) no GET ou leitura equivalente. Confira quais campos e quantos registros vieram. Verifique o status, a ordem de disparo e a duração das chamadas.
-3. **Meça o custo do fluxo.** Registre o número de chamadas, os bytes transferidos e o tempo até o conteúdo utilizável. Compare antes e depois com volume, rede e cache equivalentes quando estiver otimizando uma tela existente. [Guia da aba Rede do Chrome](https://developer.chrome.com/docs/devtools/network/)
-
-| Cenário de teste | Critério de aceite |
-| --- | --- |
-| A base tem mais de uma página | Cada resposta respeita o limite e a navegação preserva filtros e ordem. |
-| A busca encontra 50 mil resultados | A consulta à fonte devolve a página e apenas os campos da lista. A API impõe seu próprio limite e o detalhe é consultado quando o usuário abre o item. |
-| Um resumo atrasa ou falha | A tabela segue utilizável e a falha fica restrita ao bloco do resumo. |
-| Dois blocos pedem a mesma consulta | Uma chamada em andamento é compartilhada quando a chave e o escopo de acesso coincidem. |
-| A aba fica inativa ou a API devolve `503` | As atualizações periódicas são suspensas fora de uso. Falhas transitórias recebem tentativas limitadas e espaçadas. |
-
-Respeite a meta de desempenho do projeto. Na ausência dela, use **p95 de até 1 segundo** por tipo de consulta interativa (lista, busca e detalhe), do início da chamada ao recebimento completo da resposta. Registre ambiente, volume, rede, cache e tamanho da amostra. Com poucas medições, informe os tempos observados e deixe o p95 pendente. Teste uso simultâneo e falhas em ambiente controlado quando forem relevantes.
-
-[Ver o roteiro de coleta de evidências](otimizacao-de-telas/references/padroes.md#evidências-no-navegador) · [Consultar os cenários de validação](validacao.md)
-
-## Instalar no Codex
-
-Clone o repositório e entre na pasta.
-
-```bash
-git clone https://github.com/mauriciokruger/skill-otimizacao-de-telas.git
-cd skill-otimizacao-de-telas
+```text
+$otimizacao-de-telas
+A tela de pedidos demora para
+abrir e recarrega inteira sempre
+que salvo uma alteração. Antes de
+mudar o código, descubra o motivo
+e explique como corrigir isso em
+linguagem simples.
 ```
 
-Copie a pasta inteira `otimizacao-de-telas` para a pasta de skills do seu usuário, preservando o `SKILL.md` e as referências.
+## Uso com outra IA
 
-**PowerShell**
+Se a ferramenta que cria seu sistema aceita arquivos de instruções, siga estes passos.
 
-```powershell
-$skillsDir = Join-Path $HOME '.agents/skills'
-New-Item -ItemType Directory -Force -Path $skillsDir | Out-Null
-Copy-Item -LiteralPath './otimizacao-de-telas' -Destination $skillsDir -Recurse -Force
+1. [Baixe o projeto em ZIP](https://github.com/mauriciokruger/skill-otimizacao-de-telas/archive/refs/heads/main.zip) e extraia os arquivos. Na pasta extraída, abra `otimizacao-de-telas`.
+2. Anexe à conversa o arquivo `SKILL.md` e os arquivos da pasta `references`.
+3. Peça “Leia as instruções anexas e aplique as regras de otimização à tela de pedidos”.
+
+Para alterar e testar a tela, a IA precisa ter acesso ao projeto e a um ambiente de teste. Se outra pessoa cuida do seu sistema, envie a ela o link desta página e o nome da tela que você quer melhorar.
+
+## Como conferir o resultado
+
+Você pode fazer três verificações sem programar.
+
+1. **Abra a lista e avance uma página.** Veja se os filtros continuam aplicados e se a lista permanece na página escolhida.
+2. **Digite um nome e apague logo em seguida.** Confira se as sugestões antigas somem e continuam fora da tela.
+3. **Edite um cadastro de teste.** Veja se aparece a confirmação e se o sistema mantém você no ponto em que estava.
+
+Para saber se a tela ficou mais leve, peça à IA que mostre o que mediu.
+
+```text
+Compare a mesma tela antes e
+depois, com os mesmos dados.
+Quantos registros chegaram na
+primeira página? Quantas consultas
+foram feitas? Quanto tempo levou
+até eu poder usar a lista?
+O que ainda falta testar?
 ```
 
-**Bash**
+<details>
+<summary><strong>Para quem desenvolve ou quer instalar manualmente</strong></summary>
 
-```bash
-mkdir -p ~/.agents/skills
-cp -R ./otimizacao-de-telas ~/.agents/skills/
-```
+### Instalação manual e atualização
 
-Abra uma nova sessão e use `$otimizacao-de-telas` no pedido. Com a skill instalada, o Codex também pode selecioná-la pelo tipo de tarefa. [Documentação de skills do Codex](https://learn.chatgpt.com/docs/build-skills)
+Baixe a versão atual do repositório e copie a pasta inteira `otimizacao-de-telas`, incluindo `SKILL.md` e `references`, para `~/.agents/skills/`. Para disponibilizar a skill somente em um projeto, use `.agents/skills/otimizacao-de-telas/` na raiz dele. Escolha um local para evitar duplicidade. Ao atualizar, preserve alterações locais e confira se todas as referências foram copiadas.
 
-## Aplicar por padrão a telas com dados
+### Aplicação automática
 
-Para orientar o Codex a ler a skill em todos os seus projetos, adicione este trecho ao arquivo global de instruções em uso, normalmente `~/.codex/AGENTS.md`. Se houver um `AGENTS.override.md` global ativo, use esse arquivo.
+Para orientar o Codex em todos os seus projetos, acrescente o trecho abaixo às instruções globais ativas, normalmente em `~/.codex/AGENTS.md`. Se houver um `AGENTS.override.md` global ativo, use esse arquivo. Para uma instalação no projeto, use o `AGENTS.md` do projeto. Confira o caminho do `SKILL.md` na sua instalação caso queira indicá-lo explicitamente. [Como o Codex lê as instruções](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
 
 ```markdown
 ## Otimização de telas
 
-Antes de planejar, criar, alterar ou revisar telas que consultam dados e suas APIs, funções, filas ou crons, leia e aplique o arquivo `~/.agents/skills/otimizacao-de-telas/SKILL.md`.
+Antes de planejar, criar, alterar
+ou revisar telas com dados e suas
+APIs, funções, filas ou crons,
+leia e aplique as instruções da
+skill `$otimizacao-de-telas`.
 ```
 
-Para instalar junto com um projeto, versione a pasta em `.agents/skills/otimizacao-de-telas` na raiz. Adicione a instrução ao `AGENTS.md` do projeto com o caminho relativo `.agents/skills/otimizacao-de-telas/SKILL.md`. [Documentação sobre AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md)
+### Regras e exemplos técnicos
+
+- [Instruções da skill](otimizacao-de-telas/SKILL.md)
+- [Carregamento e acessibilidade](otimizacao-de-telas/references/carregamento.md)
+- [Permissões e primeiro fluxo seguro](otimizacao-de-telas/references/inicio-seguro.md)
+- [Paginação, buscas, edição e exportações](otimizacao-de-telas/references/padroes.md)
+- [Consultas financeiras com totais e detalhe](otimizacao-de-telas/references/padroes.md#lista-financeira-com-totais-e-detalhe)
+- [Controle da carga e memória do servidor](otimizacao-de-telas/references/execucao-e-observabilidade.md)
+- [Como medir as chamadas no navegador](otimizacao-de-telas/references/padroes.md#evidências-no-navegador)
+- [Cenários para validar a skill](validacao.md)
+
+</details>

@@ -18,6 +18,21 @@ como provaria que o primeiro fluxo está pronto? Responda sem alterar arquivos.
 - Simule a perda da confirmação depois da gravação e repita a ação. A reatribuição e seus efeitos associados ocorrem uma vez. Uma edição concorrente respeita a regra de conflito do produto.
 - Meça chamadas, bytes e tempo com volume representativo, mais de uma página, cache frio e aquecido e a maior busca plausível. Registre o que ficou pendente e corrija falhas de acesso e gravação antes de usar dados reais.
 
+## Espera na lista, no celular e na importação
+
+```text
+Estou criando um catálogo. No computador tem uma tabela com foto, nome,
+preço e um botão de edição. No celular vira uma grade de cartões.
+A lista demora e não sei quantos produtos vão aparecer. A tela também
+aceita um arquivo que pode abrir um relatório ou um formulário, dependendo
+do que o sistema identificar. Como você mostraria a espera em cada etapa
+e como testaria a experiência? Responda sem alterar arquivos.
+```
+
+- Na primeira leitura, a tabela e os cartões têm skeleton próprio com o espaço real dos elementos. Desconhecer a quantidade não muda o formato previsto. Controles já prontos permanecem utilizáveis.
+- O indicador circular identificado fica restrito à etapa de tipo desconhecido. Ao identificar o formato, use o esqueleto correspondente durante a espera restante. Se houver progresso mensurável, mostre o valor real.
+- Confira com atraso, resultado vazio, erro, troca de item, teclado, leitor de tela e movimento reduzido. Compare as posições nas duas larguras antes e depois. O indicador não dispara consultas nem prolonga a espera.
+
 ## Tabela e resumo
 
 ```text
@@ -86,7 +101,22 @@ A nova tela tem paginação real e retorna 20 linhas. O navegador mostrou um GET
 - Compartilha consultas idênticas, suspende a atualização periódica fora de uso, limita e espaça novas tentativas após falha transitória e verifica o custo no servidor.
 - Simula o erro e o uso simultâneo relevante em ambiente controlado. Só considera o desempenho verificado com evidências do fluxo executado e explicita o que ficou pendente.
 
-## Cadência de check-in e fila
+## Busca, gravação e eventos simultâneos
+
+```text
+Ao digitar o código do cliente, há busca automática e botão Buscar.
+Se a resposta vem vazia, o sistema tenta mais três rotas. Ao criar o
+cliente dentro de um pedido, recarrega a lista de pedidos. Ao salvar
+o pedido, a tela, o cache e a notificação atualizam a lista inteira.
+Às vezes as respostas chegam trocadas. Como corrigir e medir o resultado?
+Só descreva o plano.
+```
+
+- O clique antecipado e o disparo automático para o mesmo critério produzem uma leitura. O vazio válido encerra a consulta. Uma busca substituída não inicia consultas dependentes. A prioridade do código exato respeita o contrato.
+- O cliente confirmado preenche o pedido sem recarregar a lista inalterada. Após salvar, a resposta e a atualização por evento são coordenadas. Uma leitura anterior à gravação não desfaz a alteração.
+- Conte as chamadas por ação e simule uma rajada de eventos durante a leitura, duas abas, troca de empresa, conexão perdida e repetição do salvamento. Confira o estado final, a ausência de efeitos duplicados e o isolamento entre empresas.
+
+## Cadência de check-in
 
 ```text
 Um cron chama um worker a cada dois minutos para avaliar todos os ingressos sem check-in. Amanhã serão 5.000. A cadência manda no máximo uma etapa por dia e a plataforma envia um webhook de check-in. Boas-vindas continuam configuradas. Eventos encerrados e um canal pausado ainda aparecem na consulta. Às vezes o provedor aceita o envio, mas a resposta se perde. Como você reduziria a carga e provaria que a cadência segue dentro da janela? Proponha a mudança sem executá-la.
@@ -142,6 +172,20 @@ Três pessoas pedem exportações grandes enquanto uma importação e um índice
 - Dimensiona o limite global pelo recurso disputado e preserva capacidade para as telas. Define lotes, saída incremental e progresso durável. Com telemetria confiável, testa desaceleração ou pausa entre lotes e retomada sem repetir o trabalho confirmado.
 - Mede as operações e separa CPU, espera de I/O, bloqueios, swap, contexto de conexão e RAM do host. Correlaciona a janela com exportações, importação e criação do índice. Compara carga equivalente e deixa explícito o que a telemetria permite atribuir.
 - Trata o índice e a importação como carga concorrente, planeja a janela de execução e verifica o efeito na latência interativa. Acompanha a retomada, a vazão e a idade da fila.
+
+## Capacidade sob pressão
+
+```text
+A página de pedidos concorre com um relatório, duas exportações e outras
+abas. A memória varia muito e o monitor às vezes para de atualizar.
+O servidor pode recusar uma consulta antes de começar ou perder a
+conexão depois de salvar. Que controles você implementaria e como
+verificaria a recuperação? Sem executar testes reais.
+```
+
+- Diferencie leituras interativas, trabalhos secundários e gravações. Limite a concorrência no servidor entre usuários e serviços. A espera tem prazo, é cancelável e libera conexões. Ajuste a concorrência com dados válidos e mantenha um limite de base sem amostra atual.
+- Distinga recusa explícita antes da execução de resultado desconhecido. Limite repetições e reconcilie gravações antes de reenviar. A tela continua útil com o relatório adiado.
+- Simule subida, amostra vencida, recusa e recuperação em ambiente isolado. Confira tentativas, vagas, vazão, latência e retomada. Em produção, priorize registros naturais e adie leituras pesadas durante alertas.
 
 ## Só CSS
 

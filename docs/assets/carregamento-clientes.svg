@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="402" viewBox="0 0 800 402" role="img" aria-labelledby="title desc" lang="pt-BR">
+  <title id="title">Como a lista de clientes aparece</title>
+  <desc id="desc">À esquerda, círculos e barras reservam o lugar de cada contato. À direita, aparecem os nomes e cidades na mesma posição. Abaixo, um indicador circular sinaliza que o tipo de arquivo ainda está sendo identificado.</desc>
+  <style>
+    text { font-family: 'Segoe UI', Arial, sans-serif; fill: #162442 }
+    .heading { font-size: 26px; font-weight: 700; fill: #fffdf8 }
+    .column { font-size: 19px; font-weight: 600; fill: #445573 }
+    .data { font-size: 21px }
+    .initials { font-size: 14px; font-weight: 700; text-anchor: middle }
+    .hint { font-size: 21px; fill: #fffdf8 }
+    @media (prefers-reduced-motion: no-preference) {
+      .spin { animation: turn 1.1s linear 4 }
+      .pending { animation: pulse 1.5s ease-in-out 3 }
+    }
+    @keyframes turn { to { transform: rotate(360deg) } }
+    @keyframes pulse { 50% { opacity: .56 } }
+  </style>
+  <defs>
+    <g id="panel">
+      <rect width="350" height="240" rx="16" fill="#fffefa"/>
+      <path d="M0 50V16Q0 0 16 0H334Q350 0 350 16V50Z" fill="#f2f4f8"/>
+      <text class="column" x="19" y="32">Cliente</text>
+      <text class="column" x="203" y="32">Cidade</text>
+      <path d="M0 50H350M18 113H332M18 176H332" stroke="#dde2eb" stroke-width="1.5"/>
+    </g>
+    <path id="more" d="m0 -6 6 6 -6 6" fill="none" stroke="#61718c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="800" height="402" fill="#162442" rx="22"/>
+  <g transform="translate(23 73)">
+    <text class="heading" x="1" y="-24">Carregando</text>
+    <use xlink:href="#panel"/>
+    <g class="pending" fill="#cbd4e1">
+      <circle cx="36" cy="82" r="18"/>
+      <rect x="65" y="74" width="90" height="16" rx="8"/>
+      <rect x="203" y="74" width="76" height="16" rx="8"/>
+      <rect x="312" y="74" width="16" height="16" rx="6"/>
+      <circle cx="36" cy="145" r="18"/>
+      <rect x="65" y="137" width="98" height="16" rx="8"/>
+      <rect x="203" y="137" width="62" height="16" rx="8"/>
+      <rect x="312" y="137" width="16" height="16" rx="6"/>
+      <circle cx="36" cy="208" r="18"/>
+      <rect x="65" y="200" width="76" height="16" rx="8"/>
+      <rect x="203" y="200" width="52" height="16" rx="8"/>
+      <rect x="312" y="200" width="16" height="16" rx="6"/>
+    </g>
+  </g>
+  <path d="M387 193h25m-10-10 10 10-10 10" fill="none" stroke="#e1ef55" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <g transform="translate(427 73)">
+    <text class="heading" x="1" y="-24">Lista pronta</text>
+    <use xlink:href="#panel"/>
+    <circle cx="36" cy="82" r="18" fill="#e4ee72"/>
+    <circle cx="36" cy="145" r="18" fill="#ffccae"/>
+    <circle cx="36" cy="208" r="18" fill="#cddcf9"/>
+    <g class="initials">
+      <text x="36" y="87">AL</text>
+      <text x="36" y="150">BS</text>
+      <text x="36" y="213">CR</text>
+    </g>
+    <g class="data">
+      <text x="65" y="89">Ana Lima</text>
+      <text x="65" y="152">Bruno Sá</text>
+      <text x="65" y="215">Cris Reis</text>
+      <text x="203" y="89">Curitiba</text>
+      <text x="203" y="152">Recife</text>
+      <text x="203" y="215">Natal</text>
+    </g>
+    <use xlink:href="#more" x="317" y="82"/>
+    <use xlink:href="#more" x="317" y="145"/>
+    <use xlink:href="#more" x="317" y="208"/>
+  </g>
+  <g transform="translate(39 357)">
+    <circle r="13" fill="none" stroke="#536381" stroke-width="4"/>
+    <path class="spin" d="M0 -13A13 13 0 0 1 13 0" fill="none" stroke="#e1ef55" stroke-linecap="round" stroke-width="4"/>
+  </g>
+  <text class="hint" x="67" y="364">Analisando arquivo…</text>
+  <text class="hint" x="428" y="364">O formato ainda é desconhecido.</text>
+</svg>
