@@ -46,10 +46,13 @@ O Codex é uma ferramenta da OpenAI que pode alterar seu sistema. Primeiro, inst
 Para instalar [a pasta da skill](otimizacao-de-telas), copie esta mensagem e cole na conversa com o Codex.
 
 ```text
-Use $skill-installer para instalar
-a pasta otimizacao-de-telas do
-projeto skill-otimizacao-de-telas
-de mauriciokruger no GitHub.
+Use $skill-installer
+para instalar a pasta
+otimizacao-de-telas
+do repositório
+skill-otimizacao-de-telas
+de mauriciokruger
+no GitHub.
 ```
 
 Quando o Codex confirmar a instalação, digite `$otimizacao-de-telas` para selecioná-la. Se ela ainda não aparecer, reinicie o Codex. [Guia de instalação da OpenAI](https://learn.chatgpt.com/docs/build-skills#install-curated-skills-for-local-use)
@@ -62,25 +65,28 @@ Se a skill já estiver instalada, peça ao Codex que compare a cópia local com 
 
 ```text
 $otimizacao-de-telas
-Crie uma lista de clientes com
-nome, cidade e busca por nome.
-Mostre 20 clientes por página.
-Quero editar o telefone na ficha.
-Teste com dados fictícios e me
-mostre o carregamento no celular
-e no computador.
+Crie uma lista com 20
+clientes por página.
+Mostre nome e cidade,
+com busca por nome.
+Quero editar o telefone
+ao abrir uma ficha.
+Teste o carregamento no
+celular e no computador
+com dados fictícios.
 ```
 
 **Para descobrir por que uma tela está lenta**
 
 ```text
 $otimizacao-de-telas
-A tela de pedidos demora para
-abrir e recarrega inteira sempre
-que salvo uma alteração. Antes de
-mudar o código, descubra o motivo
-e explique como corrigir isso em
-linguagem simples.
+A tela de pedidos demora
+para abrir e recarrega
+toda vez que salvo.
+Descubra o motivo e me
+explique a solução em
+linguagem simples antes
+de alterar o sistema.
 ```
 
 ## Uso com outra IA
@@ -104,13 +110,14 @@ Você pode fazer três verificações sem programar.
 Para saber se a tela ficou mais leve, peça à IA que mostre o que mediu.
 
 ```text
-Compare a mesma tela antes e
-depois, com os mesmos dados.
-Quantos registros chegaram na
-primeira página? Quantas consultas
-foram feitas? Quanto tempo levou
-até eu poder usar a lista?
-O que ainda falta testar?
+Use os mesmos dados e
+compare antes e depois.
+Quantos registros a
+primeira página trouxe?
+Quantas consultas fez?
+Quanto tempo levou até
+eu poder usar a lista?
+O que falta testar?
 ```
 
 <details>
@@ -127,11 +134,13 @@ Para orientar o Codex em todos os seus projetos, acrescente o trecho abaixo às 
 ```markdown
 ## Otimização de telas
 
-Antes de planejar, criar, alterar
-ou revisar telas com dados e suas
-APIs, funções, filas ou crons,
-leia e aplique as instruções da
-skill `$otimizacao-de-telas`.
+Leia e aplique a skill
+`$otimizacao-de-telas`
+antes de planejar,
+criar, alterar ou
+revisar telas com dados
+e suas APIs, funções,
+filas ou crons.
 ```
 
 ### Regras e exemplos técnicos
